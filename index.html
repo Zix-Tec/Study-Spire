@@ -1,168 +1,271 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zix Note - Study Report</title>
-<script src="https://cloudflare.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 0; }
-body { background-color: #111827; color: #1f2937; display: flex; flex-direction: column; align-items: center; padding: 15px; min-height: 100vh; }
-.controls { width: 100%; max-width: 460px; background: #1f2937; color: white; padding: 15px; border-radius: 14px; margin-bottom: 16px; border: 1px solid #374151; }
-.controls h3 { font-size: 15px; margin-bottom: 10px; color: #34d399; }
-.input-group { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-input { padding: 9px 10px; border-radius: 8px; border: 1px solid #4b5563; background: #374151; color: white; font-size: 13px; flex: 1; min-width: 120px; }
-button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-.btn-start { background: #10b981; color: white; width: 100%; font-size: 15px; }
-.btn-stop { background: #ef4444; color: white; width: 100%; font-size: 15px; }
-.btn-download { background: #f59e0b; color: #111827; width: 100%; margin-top: 10px; }
-.btn-reset { background: #4b5563; color: #e5e7eb; font-size: 11px; padding: 5px 10px; margin-top: 8px; }
-.live-timer { text-align: center; font-size: 32px; font-weight: bold; margin: 8px 0; color: #34d399; font-variant-numeric: tabular-nums; }
-#report-card { width: 100%; max-width: 460px; background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-.header { background: #0f766e; color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-.header-left h1 { font-size: 20px; font-weight: 700; }
-.header-left p { font-size: 12px; opacity: 0.9; }
-.header-right { font-size: 12px; opacity: 0.95; }
-.profile-bar { padding: 14px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
-.profile-bar small { font-size: 10px; color: #6b7280; font-weight: 700; display: block; margin-bottom: 2px; }
-.profile-bar h2 { font-size: 18px; color: #111827; font-weight: 700; }
-.badge { background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-.exam-bar { background: #f9fafb; padding: 10px 20px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #e5e7eb; color: #374151; }
-.exam-bar b { color: #0f766e; }
-.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px; text-align: center; }
-.stat-box { background: #f9fafb; padding: 10px 6px; border-radius: 8px; border: 1px solid #e5e7eb; }
-.stat-box small { font-size: 11px; color: #6b7280; display: block; margin-bottom: 3px; }
-.stat-box strong { font-size: 16px; color: #111827; }
-.summary-strip { background: #0f766e; color: white; padding: 8px 20px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
-.sub-strip { background: #ecfdf5; color: #065f46; padding: 6px 20px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; border-bottom: 1px solid #d1fae5; }
-.subjects-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
-.subject-card { border-radius: 8px; padding: 12px; border-left: 4px solid #10b981; background: #f0fdf4; }
-.subject-card:nth-child(2n) { border-left-color: #f97316; background: #fff7ed; }
-.subject-card:nth-child(3n) { border-left-color: #eab308; background: #fefce8; }
-.subject-card:nth-child(4n) { border-left-color: #3b82f6; background: #eff6ff; }
-.sub-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-.sub-title { font-weight: 700; font-size: 15px; color: #111827; }
-.sub-count { font-size: 11px; color: #6b7280; display: block; }
-.sub-time { font-weight: 700; font-size: 14px; color: #0f766e; }
-.session-table { width: 100%; font-size: 11.5px; color: #4b5563; border-collapse: collapse; margin-top: 4px; }
-.session-table th { text-align: left; font-size: 10px; color: #9ca3af; padding-bottom: 4px; border-bottom: 1px solid rgba(0,0,0,0.06); }
-.session-table th:last-child, .session-table td:last-child { text-align: right; }
-.session-table td { padding: 4px 0; }
-.total-row { border-top: 1px solid rgba(0,0,0,0.08); font-weight: 700; color: #111827; margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; font-size: 12.5px; }
-.footer { text-align: center; padding: 12px; font-size: 10.5px; color: #9ca3af; background: #f9fafb; border-top: 1px solid #e5e7eb; }
-#previewModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 999; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-#previewModal img { max-width: 100%; max-height: 75vh; border-radius: 10px; border: 2px solid white; }
-.modal-btns { display: flex; gap: 10px; margin-top: 12px; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: #111827; color: #1f2937; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.controls, #report, .modal-box { width: 100%; max-width: 460px; }
+.controls { background: #1f2937; border-radius: 16px; padding: 16px; }
+h3 { color: #34d399; font-size: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+input, select { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid #4b5563; background: #374151; color: #fff; }
+.timer { color: #34d399; font-size: 40px; font-weight: 700; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+button, .btn { border: 0; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; text-align: center; }
+.wide { width: 100%; margin-bottom: 8px; }
+.green { background: #10b981; color: #fff; }
+.red { background: #ef4444; color: #fff; }
+.orange { background: #f59e0b; color: #111827; }
+.gray { background: #4b5563; color: #fff; font-size: 12px; padding: 8px 12px; float: right; }
+.controls::after { content: ""; display: block; clear: both; }
+#report { background: #fff; border-radius: 16px; overflow: hidden; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 20px; }
+.teal { background: #0f766e; color: #fff; }
+.light { background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+.bar h1 { font-size: 22px; }
+.bar small { font-size: 12px; display: block; }
+.badge { background: #10b981; color: #fff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px; text-align: center; }
+.stats div { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; font-size: 12px; color: #6b7280; }
+.stats b { display: block; font-size: 17px; color: #111827; }
+#list { padding: 16px 20px; }
+.card { border-left: 4px solid; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; }
+.card header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 4px 0; vertical-align: top; }
+th:last-child, td:last-child { text-align: right; }
+#tasks { list-style: none; color: #fff; margin-bottom: 8px; }
+#tasks li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+#tasks input { flex: none; }
+#tasks span { flex: 1; overflow-wrap: anywhere; }
+#tasks button { padding: 4px 10px; background: #4b5563; color: #fff; }
+.pie { display: block; width: 150px; height: 150px; margin: 0 auto 12px; }
+.todo { padding: 0 20px 12px; font-size: 13px; }
+.footer { text-align: center; font-size: 11px; color: #9ca3af; padding: 12px; }
+#modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); padding: 16px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#modal img { max-width: 100%; max-height: 75%; }
+.modal-box { display: flex; gap: 8px; }
+.modal-box > * { flex: 1; }
 </style>
 </head>
 <body>
 <div class="controls">
-<h3>⚙️ Zix Note কন্ট্রোল প্যানেল</h3>
-<div class="input-group">
-<input type="text" id="userNameInput" placeholder="আপনার নাম" onchange="updateSettings()">
-<input type="number" id="goalInput" placeholder="Goal (ঘণ্টা)" value="10" onchange="updateSettings()">
+  <h3>⚙️ Zix Note কন্ট্রোল প্যানেল</h3>
+  <div class="row">
+    <input id="name" placeholder="আপনার নাম">
+    <input id="goal" type="number" min="0" step="0.5" placeholder="Goal (ঘণ্টা)">
+  </div>
+  <div class="row">
+    <select id="level"><option>SSC</option><option selected>HSC</option><option>Admission</option></select>
+  </div>
+  <div class="row">
+    <input id="exam" placeholder="পরীক্ষার নাম">
+    <input id="examDate" type="date">
+  </div>
+  <div class="row">
+    <input id="subject" placeholder="বিষয়">
+    <input id="chapter" placeholder="অধ্যায় (ঐচ্ছিক)">
+  </div>
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="wide green" id="toggle"></button>
+  <button class="wide orange" id="download">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
+  <div class="row">
+    <input id="task" placeholder="আজকের কাজ লিখুন">
+    <button class="green" id="addTask">যোগ</button>
+  </div>
+  <ul id="tasks"></ul>
+  <button class="gray" id="reset">সব ডাটা রিসেট করুন</button>
 </div>
-<div class="input-group">
-<input type="text" id="examNameInput" placeholder="পরীক্ষার নাম (যেমন: HSC · 1 Jun 2027)" onchange="updateSettings()">
-<input type="date" id="examDateInput" onchange="updateSettings()">
+
+<div id="report"></div>
+
+<div id="modal">
+  <img id="preview" alt="Report">
+  <div class="modal-box">
+    <a class="btn green" id="link">ডাউনলোড</a>
+    <button class="red" id="close">বন্ধ করুন</button>
+  </div>
 </div>
-<div class="input-group">
-<input type="text" id="subjectInput" placeholder="বিষয় (যেমন: Botany, Physics)">
-<input type="text" id="chapterInput" placeholder="অধ্যায় (ঐচ্ছিক)">
-</div>
-<div class="live-timer" id="timerDisplay">00:00:00</div>
-<button id="toggleBtn" class="btn-start" onclick="toggleTimer()">▶ পড়া শুরু করুন (Start)</button>
-<button id="dlBtn" class="btn-download" onclick="downloadReport()">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
-<div style="text-align: right;">
-<button class="btn-reset" onclick="resetToday()">সব ডাটা রিসেট করুন</button>
-</div>
-</div>
-<div id="report-card">
-<div class="header">
-<div class="header-left"><h1>Zix Note</h1><p>Study Report</p></div>
-<div class="header-right" id="currentDateDisplay"></div>
-</div>
-<div class="profile-bar">
-<div><small>NAME</small><h2 id="displayName">Musfiq Kazi</h2></div>
-<div class="badge" id="goalPercentBadge">BEST · 0%</div>
-</div>
-<div class="exam-bar">
-<span>EXAM · <b id="displayExam">HSC · 1 Jun 2027</b></span>
-<span><b id="daysLeftDisplay">0 days left</b></span>
-</div>
-<div class="stats-grid">
-<div class="stat-box"><small>Total studied</small><strong id="totalStudiedTop">0m</strong></div>
-<div class="stat-box"><small>Goal</small><strong id="goalDisplayTop">10h 00m</strong></div>
-<div class="stat-box"><small>Subjects</small><strong id="subjectCountTop">0</strong></div>
-</div>
-<div class="summary-strip"><span id="stripDate">Today</span><span id="stripTotalTime">0m</span></div>
-<div class="sub-strip"><span id="stripGoalInfo">Goal 10h 00m · Studied 0m</span><span id="stripStatus">Not completed (0%)</span></div>
-<div class="subjects-list" id="subjectsContainer"><p style="text-align: center; color: #9ca3af; font-size: 13px;">উপরে বিষয়ের নাম লিখে Start চাপুন!</p></div>
-<div class="footer">Zix Note • Created by Musfiq<br><span id="generatedTime"></span></div>
-</div>
-<div id="previewModal">
-<p style="color:white; font-size:13px; margin-bottom:8px;">ছবিটি সেভ করতে নিচের বাটনে চাপুন বা ছবির ওপর চেপে ধরে Save করুন:</p>
-<img id="previewImg" src="" alt="Report">
-<div class="modal-btns">
-<a id="directDownloadLink" download="Zix-Note-Report.png" style="background:#10b981; color:white; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">⬇ Download</a>
-<button onclick="document.getElementById('previewModal').style.display='none'" style="background:#ef4444; color:white;">বন্ধ করুন</button>
-</div>
-</div>
+
 <script>
-let timerInterval = null, secondsElapsed = 0, startTimeStr = "";
-let studyData = JSON.parse(localStorage.getItem('zixNoteProData')) || { name: "Musfiq Kazi", examName: "HSC · 1 Jun 2027", examDate: "2027-06-01", goalHours: 10, subjects: {} };
-function formatDuration(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : (m > 0 ? `${m}m` : `${s}s`); }
-function formatClock(date) { return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
-function updateSettings() { studyData.name = document.getElementById('userNameInput').value || "Musfiq Kazi"; studyData.examName = document.getElementById('examNameInput').value || "HSC · 1 Jun 2027"; studyData.examDate = document.getElementById('examDateInput').value || "2027-06-01"; studyData.goalHours = parseFloat(document.getElementById('goalInput').value) || 10; saveAndRender(); }
-function toggleTimer() {
-const btn = document.getElementById('toggleBtn'), subInput = document.getElementById('subjectInput').value.trim();
-if (!timerInterval) {
-if (!subInput) { alert("আগে বিষয়ের নাম (Subject) লিখুন!"); return; }
-startTimeStr = formatClock(new Date());
-timerInterval = setInterval(() => { secondsElapsed++; document.getElementById('timerDisplay').innerText = `${String(Math.floor(secondsElapsed / 3600)).padStart(2, '0')}:${String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, '0')}:${String(secondsElapsed % 60).padStart(2, '0')}`; }, 1000);
-btn.innerText = "⏹ পড়া শেষ ও সেভ করুন (Stop)"; btn.className = "btn-stop";
-} else {
-clearInterval(timerInterval); timerInterval = null;
-const endTimeStr = formatClock(new Date()), chapter = document.getElementById('chapterInput').value.trim() || "-";
-if (!studyData.subjects[subInput]) studyData.subjects[subInput] = { totalSec: 0, sessions: [] };
-studyData.subjects[subInput].totalSec += secondsElapsed;
-studyData.subjects[subInput].sessions.push({ time: `${startTimeStr} - ${endTimeStr}`, chapter: chapter, duration: formatDuration(secondsElapsed) });
-secondsElapsed = 0; document.getElementById('timerDisplay').innerText = "00:00:00"; btn.innerText = "▶ পড়া শুরু করুন (Start)"; btn.className = "btn-start"; saveAndRender();
+const KEY = 'zixNoteV2';
+const $ = id => document.getElementById(id);
+const fields = ['level', 'name', 'goal', 'exam', 'examDate'];
+let data = { level: 'HSC', todos: {}, name: '', goal: 1, exam: '', examDate: '', days: {}, running: null };
+try { Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function duration(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (h) return `${h}h ${pad(m)}m`;
+  if (m) return `${m}m ${pad(s)}s`;
+  return `${s}s`;
 }
+
+function percents(list) {
+  const sum = list.reduce((a, b) => a + b, 0);
+  if (!sum) return list.map(() => 0);
+  const raw = list.map(v => v * 100 / sum), out = raw.map(Math.floor);
+  const left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0])
+    .slice(0, left).forEach(([, i]) => out[i]++);
+  return out;
 }
-function saveAndRender() {
-localStorage.setItem('zixNoteProData', JSON.stringify(studyData));
-document.getElementById('userNameInput').value = studyData.name; document.getElementById('examNameInput').value = studyData.examName; document.getElementById('examDateInput').value = studyData.examDate; document.getElementById('goalInput').value = studyData.goalHours;
-document.getElementById('displayName').innerText = studyData.name; document.getElementById('displayExam').innerText = studyData.examName;
-const today = new Date(), dateStr = today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-document.getElementById('currentDateDisplay').innerText = dateStr; document.getElementById('stripDate').innerText = dateStr; document.getElementById('generatedTime').innerText = `Generated: ${today.toLocaleString()}`;
-const diffDays = Math.ceil((new Date(studyData.examDate) - today) / (1000 * 60 * 60 * 24));
-document.getElementById('daysLeftDisplay').innerText = diffDays > 0 ? `${diffDays} days left` : "Exam Started";
-let grandTotalSec = 0; const subKeys = Object.keys(studyData.subjects); subKeys.forEach(k => grandTotalSec += studyData.subjects[k].totalSec);
-const percent = Math.min(100, Math.round((grandTotalSec / (studyData.goalHours * 3600)) * 100));
-document.getElementById('goalPercentBadge').innerText = `BEST · ${percent}%`; document.getElementById('totalStudiedTop').innerText = formatDuration(grandTotalSec); document.getElementById('goalDisplayTop').innerText = `${studyData.goalHours}h 00m`; document.getElementById('subjectCountTop').innerText = subKeys.length; document.getElementById('stripTotalTime').innerText = formatDuration(grandTotalSec); document.getElementById('stripGoalInfo').innerText = `Goal ${studyData.goalHours}h 00m · Studied ${formatDuration(grandTotalSec)}`; document.getElementById('stripStatus').innerText = percent >= 100 ? "Completed (100%)" : `Not completed (${percent}%)`;
-const container = document.getElementById('subjectsContainer');
-if (subKeys.length === 0) { container.innerHTML = `<p style="text-align: center; color: #9ca3af; font-size: 13px;">উপরে বিষয়ের নাম লিখে Start চাপুন!</p>`; return; }
-container.innerHTML = "";
-subKeys.forEach(sub => {
-const item = studyData.subjects[sub], subPercent = grandTotalSec > 0 ? Math.round((item.totalSec / grandTotalSec) * 100) : 0;
-let rows = item.sessions.map(s => `<tr><td>↳ ${s.time}</td><td>${s.chapter}</td><td>${s.duration}</td></tr>`).join('');
-container.innerHTML += `<div class="subject-card"><div class="sub-header"><div><div class="sub-title">${sub}</div><span class="sub-count">Studied ${item.sessions.length} times</span></div><div class="sub-time">${formatDuration(item.totalSec)} · ${subPercent}%</div></div><table class="session-table"><thead><tr><th>TIME</th><th>CHAPTER</th><th>DURATION</th></tr></thead><tbody>${rows}</tbody></table><div class="total-row"><span>Total ${sub}</span><span>${formatDuration(item.totalSec)}</span></div></div>`;
+
+const today = () => (data.todos[dayKey(new Date())] ||= []);
+
+function pie(values, colors) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 300;
+  const x = c.getContext('2d'), sum = values.reduce((a, b) => a + b, 0);
+  if (!sum) return '';
+  let start = -Math.PI / 2;
+  values.forEach((v, i) => {
+    const end = start + v / sum * Math.PI * 2;
+    x.fillStyle = colors[i % colors.length][0];
+    x.beginPath(); x.moveTo(150, 150); x.arc(150, 150, 148, start, end); x.fill();
+    start = end;
+  });
+  return `<img class="pie" src="${c.toDataURL()}" alt="Pie chart">`;
+}
+
+function renderTasks() {
+  $('tasks').innerHTML = today().map((t, i) =>
+    `<li><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span><button data-del="${i}">✕</button></li>`).join('');
+}
+
+function render() {
+  const now = new Date();
+  const dateText = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const sessions = data.days[dayKey(now)] || [];
+  const subjects = new Map();
+  sessions.forEach(s => {
+    if (!subjects.has(s.subject)) subjects.set(s.subject, []);
+    subjects.get(s.subject).push(s);
+  });
+  const totals = [...subjects.values()].map(l => l.reduce((a, s) => a + s.sec, 0));
+  const total = totals.reduce((a, b) => a + b, 0);
+  const goalSec = Math.round((Number(data.goal) || 0) * 3600);
+  const done = goalSec ? Math.min(100, Math.floor(total * 100 / goalSec)) : 0;
+  const goalText = goalSec ? duration(goalSec) : '—';
+  const badge = done >= 100 ? 'BEST' : done >= 50 ? 'GOOD' : 'STARTED';
+  const days = data.examDate
+    ? Math.round((new Date(data.examDate + 'T00:00') - new Date(dayKey(now) + 'T00:00')) / 86400000)
+    : null;
+  const colors = [['#10b981', '#f0fdf4'], ['#f97316', '#fff7ed'], ['#3b82f6', '#eff6ff'], ['#a855f7', '#faf5ff']];
+  const shares = percents(totals);
+
+  const cards = [...subjects].map(([sub, list], i) => {
+    const [line, bg] = colors[i % colors.length];
+    const rows = list.map(s =>
+      `<tr><td>${clock(s.start)} - ${clock(s.end)}</td><td>${esc(s.chapter || '—')}</td><td>${duration(s.sec)}</td></tr>`).join('');
+    return `<div class="card" style="border-color:${line};background:${bg}">
+      <header><div><b>${esc(sub)}</b><br><small>Studied ${list.length} ${list.length === 1 ? 'time' : 'times'}</small></div>
+      <b>${duration(totals[i])} · ${shares[i]}%</b></header>
+      <table><tr><th>Time</th><th>Chapter</th><th>Duration</th></tr>${rows}</table></div>`;
+  }).join('');
+
+  $('report').innerHTML = `
+    <div class="bar teal"><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
+    <div class="bar light"><span>${data.level} · <b>${esc(data.exam || '—')}</b></span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
+    <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
+    <div class="bar teal"><span>Goal ${goalText} · Studied ${duration(total)}</span><span>${done >= 100 ? 'Completed' : 'Not completed'}</span></div>
+    <div id="list">${pie(totals, colors)}${cards || 'আজ এখনো কোনো পড়া যোগ হয়নি।'}</div>
+    ${today().length ? `<div class="todo"><b>To-do (${today().filter(t => t.done).length}/${today().length})</b>${today().map(t => `<div>${t.done ? '✅' : '⬜'} ${esc(t.text)}</div>`).join('')}</div>` : ''}
+    <div class="footer">Zix Note • Created by Musfiq<br>Generated: ${now.toLocaleString('en-US')}</div>`;
+}
+
+// সময় ঘড়ি থেকে হিসাব হয়, তাই স্ক্রিন বন্ধ থাকলেও ঠিক থাকবে
+function tick() {
+  const sec = data.running ? Math.floor((Date.now() - data.running.start) / 1000) : 0;
+  $('timer').textContent = [sec / 3600, sec % 3600 / 60, sec % 60].map(v => pad(Math.floor(v))).join(':');
+}
+
+function syncButton() {
+  const on = !!data.running;
+  $('toggle').textContent = on ? '⏹ পড়া শেষ ও সেভ করুন (Stop)' : '▶ পড়া শুরু করুন (Start)';
+  $('toggle').className = 'wide ' + (on ? 'red' : 'green');
+  $('subject').disabled = $('chapter').disabled = on;
+}
+
+$('toggle').onclick = () => {
+  if (data.running) {
+    const end = Date.now(), r = data.running;
+    (data.days[dayKey(new Date(r.start))] ||= []).push({ ...r, end, sec: Math.floor((end - r.start) / 1000) });
+    data.running = null;
+  } else {
+    let subject = $('subject').value.trim();
+    if (!subject) return alert('আগে বিষয়ের নাম লিখুন।');
+    subject = subject[0].toUpperCase() + subject.slice(1);
+    data.running = { subject, chapter: $('chapter').value.trim(), start: Date.now() };
+  }
+  save(); syncButton(); tick(); render();
+};
+
+$('download').onclick = async () => {
+  const btn = $('download'), label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ ছবি তৈরি হচ্ছে...';
+  try {
+    render();
+    const canvas = await html2canvas($('report'), { scale: 2, backgroundColor: '#ffffff' });
+    const url = canvas.toDataURL('image/png');
+    $('preview').src = $('link').href = url;
+    $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+    $('modal').style.display = 'flex';
+  } catch (e) {
+    alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+};
+
+const refresh = () => { save(); renderTasks(); render(); };
+$('addTask').onclick = () => {
+  const text = $('task').value.trim();
+  if (!text) return;
+  today().push({ text, done: false });
+  $('task').value = '';
+  refresh();
+};
+$('tasks').onclick = e => {
+  const { i, del } = e.target.dataset;
+  if (i !== undefined) today()[i].done = e.target.checked;
+  else if (del !== undefined) today().splice(del, 1);
+  else return;
+  refresh();
+};
+
+$('close').onclick = () => $('modal').style.display = 'none';
+
+$('reset').onclick = () => {
+  if (!confirm('সব পড়াশোনার ডাটা মুছে ফেলবেন?')) return;
+  data.days = {};
+  data.todos = {};
+  data.running = null;
+  save(); syncButton(); tick(); renderTasks(); render();
+};
+
+fields.forEach(f => {
+  $(f).value = data[f];
+  $(f).oninput = () => { data[f] = $(f).value; save(); render(); };
 });
+if (data.running) {
+  $('subject').value = data.running.subject;
+  $('chapter').value = data.running.chapter;
 }
-function downloadReport() {
-const dlBtn = document.getElementById('dlBtn');
-dlBtn.innerText = "⏳ ছবি তৈরি হচ্ছে...";
-html2canvas(document.getElementById('report-card'), { scale: 2, useCORS: true }).then(canvas => {
-const imgData = canvas.toDataURL("image/png");
-document.getElementById('previewImg').src = imgData;
-document.getElementById('directDownloadLink').href = imgData;
-document.getElementById('previewModal').style.display = 'flex';
-dlBtn.innerText = "📸 রিপোর্ট ছবি হিসেবে সেভ করুন";
-}).catch(err => { alert("আবার চেষ্টা করুন: " + err); dlBtn.innerText = "📸 রিপোর্ট ছবি হিসেবে সেভ করুন"; });
-}
-function resetToday() { if (confirm("সব পড়াশোনার হিসাব মুছে ফেলবেন?")) { studyData.subjects = {}; saveAndRender(); } }
-saveAndRender();
+syncButton(); tick(); renderTasks(); render();
+setInterval(tick, 1000);
 </script>
 </body>
 </html>
