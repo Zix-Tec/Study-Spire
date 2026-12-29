@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zix Note - Study Platform</title>
-<script src="https://cloudflare.com"></script>
-<script src="https://jsdelivr.net"></script>
+<script>
+const loadLib = (u) => { let s = document.createElement('script'); s.src = u; document.head.appendChild(s); };
+loadLib("https://cloudflare.com");
+loadLib("https://jsdelivr.net");
+</script>
 <style>
 * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 0; }
 body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 12px 12px 80px 12px; min-height: 100vh; }
@@ -160,180 +163,188 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold
     <button onclick="document.getElementById('previewModal').style.display='none'" style="background:#ef4444; color:white;">বন্ধ করুন</button>
   </div>
 </div>
-<script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, onSnapshot } from "https://gstatic.com";
+<script>
+const fbBase = "https://gstatic.com";
+Promise.all([
+  import(fbBase + "firebase-app.js"),
+  import(fbBase + "firebase-auth.js"),
+  import(fbBase + "firebase-firestore.js")
+]).then(([appMod, authMod, fsMod]) => {
+  const { initializeApp } = appMod;
+  const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = authMod;
+  const { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, onSnapshot } = fsMod;
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDbYTej14b0XgVyRmmIXiLSNueT7WSq__Q",
-  authDomain: "https://firebaseapp.com",
-  projectId: "zix-note",
-  storageBucket: "zix-note.firebasestorage.app",
-  messagingSenderId: "529766143124",
-  appId: "1:529766143124:web:961ba93317b52c0b1d5081"
-};
+  const firebaseConfig = {
+    apiKey: "AIzaSyDbYTej14b0XgVyRmmIXiLSNueT7WSq__Q",
+    authDomain: "https://firebaseapp.com",
+    projectId: "zix-note",
+    storageBucket: "zix-note.firebasestorage.app",
+    messagingSenderId: "529766143124",
+    appId: "1:529766143124:web:961ba93317b52c0b1d5081"
+  };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
 
-let currentUser = null, userData = null, timerInt = null, secElapsed = 0, pieChart = null, unsubChat = null, unsubLead = null;
-const todayKey = new Date().toISOString().slice(0, 10);
+  let currentUser = null, userData = null, timerInt = null, secElapsed = 0, pieChart = null, unsubChat = null, unsubLead = null;
+  const todayKey = new Date().toISOString().slice(0, 10);
 
-window.signupUser = async () => {
-  const name = document.getElementById('authName').value.trim();
-  const batch = document.getElementById('authBatch').value;
-  const email = document.getElementById('authEmail').value.trim();
-  const pass = document.getElementById('authPass').value;
-  if (!name || !email || pass.length < 6) return alert("নাম, সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!");
-  try {
-    const cred = await createUserWithEmailAndPassword(auth, email, pass);
-    await setDoc(doc(db, "users", cred.user.uid), { name, batch, circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] });
-  } catch (e) { alert("সমস্যা হয়েছে: " + e.message); }
-};
+  window.signupUser = async () => {
+    const name = document.getElementById('authName').value.trim();
+    const batch = document.getElementById('authBatch').value;
+    const email = document.getElementById('authEmail').value.trim();
+    const pass = document.getElementById('authPass').value;
+    if (!name || !email || pass.length < 6) return alert("নাম, সঠিক ইমেইল এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!");
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "users", cred.user.uid), { name, batch, circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] });
+    } catch (e) { alert("সমস্যা হয়েছে: " + e.message); }
+  };
 
-window.loginUser = async () => {
-  const email = document.getElementById('authEmail').value.trim();
-  const pass = document.getElementById('authPass').value;
-  try { await signInWithEmailAndPassword(auth, email, pass); } catch (e) { alert("লগইন ব্যর্থ: " + e.message); }
-};
+  window.loginUser = async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    const pass = document.getElementById('authPass').value;
+    try { await signInWithEmailAndPassword(auth, email, pass); } catch (e) { alert("লগইন ব্যর্থ: " + e.message); }
+  };
 
-window.logoutUser = () => signOut(auth);
+  window.logoutUser = () => signOut(auth);
 
-onAuthStateChanged(auth, async (user) => {
-  if (user) {
-    currentUser = user;
-    document.getElementById('authSection').style.display = 'none';
-    document.getElementById('appSection').style.display = 'block';
-    document.getElementById('bottomNav').style.display = 'flex';
-    const snap = await getDoc(doc(db, "users", user.uid));
-    userData = snap.exists() ? snap.data() : { name: "Student", batch: "HSC", circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] };
-    if (userData.dailyDate !== todayKey) { userData.dailyDate = todayKey; userData.subjects = {}; await saveUser(); }
-    renderAll();
-    listenCircleData();
-  } else {
-    document.getElementById('authSection').style.display = 'block';
-    document.getElementById('appSection').style.display = 'none';
-    document.getElementById('bottomNav').style.display = 'none';
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('appSection').style.display = 'block';
+      document.getElementById('bottomNav').style.display = 'flex';
+      const snap = await getDoc(doc(db, "users", user.uid));
+      userData = snap.exists() ? snap.data() : { name: "Student", batch: "HSC", circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] };
+      if (userData.dailyDate !== todayKey) { userData.dailyDate = todayKey; userData.subjects = {}; await saveUser(); }
+      renderAll();
+      listenCircleData();
+    } else {
+      document.getElementById('authSection').style.display = 'block';
+      document.getElementById('appSection').style.display = 'none';
+      document.getElementById('bottomNav').style.display = 'none';
+    }
+  });
+  async function saveUser() { if (currentUser) await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true }); }
+  function fmtTime(s) { const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return h > 0 ? `${h}h ${m}m` : `${m}m ${s%60}s`; }
+  window.updateGoal = async () => { userData.goalHours = parseFloat(document.getElementById('goalInput').value) || 8; await saveUser(); renderAll(); };
+
+  window.toggleTimer = async () => {
+    const btn = document.getElementById('toggleBtn'), sub = document.getElementById('subjectInput').value.trim();
+    if (!timerInt) {
+      if (!sub) return alert("আগে বিষয়ের নাম লিখুন!");
+      timerInt = setInterval(() => {
+        secElapsed++;
+        document.getElementById('timerDisplay').innerText = `${String(Math.floor(secElapsed/3600)).padStart(2,'0')}:${String(Math.floor((secElapsed%3600)/60)).padStart(2,'0')}:${String(secElapsed%60).padStart(2,'0')}`;
+      }, 1000);
+      btn.innerText = "⏹ পড়া শেষ ও সেভ করুন (Stop)"; btn.className = "btn-stop";
+    } else {
+      clearInterval(timerInt); timerInt = null;
+      userData.subjects[sub] = (userData.subjects[sub] || 0) + secElapsed;
+      userData.weeklySec = (userData.weeklySec || 0) + secElapsed;
+      secElapsed = 0; document.getElementById('timerDisplay').innerText = "00:00:00";
+      btn.innerText = "▶ পড়া শুরু করুন (Start)"; btn.className = "btn-start";
+      await saveUser(); renderAll();
+    }
+  };
+
+  window.addTodo = async () => {
+    const txt = document.getElementById('todoInput').value.trim();
+    if (!txt) return;
+    userData.todos = userData.todos || [];
+    userData.todos.push({ text: txt, done: false });
+    document.getElementById('todoInput').value = "";
+    await saveUser(); renderTodos();
+  };
+
+  window.toggleTodo = async (idx) => { userData.todos[idx].done = !userData.todos[idx].done; await saveUser(); renderTodos(); };
+  window.delTodo = async (idx) => { userData.todos.splice(idx, 1); await saveUser(); renderTodos(); };
+
+  function renderTodos() {
+    const box = document.getElementById('todoListContainer');
+    box.innerHTML = (userData.todos || []).map((t, i) => `
+      <div class="list-item">
+        <span onclick="window.toggleTodo(${i})" style="cursor:pointer;" class="${t.done ? 'todo-done' : ''}">${t.done ? '☑️' : '⬜'} ${t.text}</span>
+        <button class="btn-sm" style="background:#ef4444; color:white;" onclick="window.delTodo(${i})">✕</button>
+      </div>`).join('') || '<p style="font-size:12px; color:#94a3b8;">কোনো কাজ যোগ করা হয়নি।</p>';
+  }
+
+  window.joinCircle = async () => {
+    const code = document.getElementById('circleCodeInput').value.trim();
+    if (!code) return alert("সার্কেল কোড লিখুন!");
+    userData.circle = code; await saveUser(); renderAll(); listenCircleData();
+    alert(`আপনি "${code}" সার্কেলে যুক্ত হয়েছেন!`);
+  };
+
+  function listenCircleData() {
+    if (unsubLead) unsubLead();
+    if (unsubChat) unsubChat();
+    const cName = userData.circle || "Public";
+    document.getElementById('currentCircleDisplay').innerText = cName;
+    document.getElementById('chatCircleName').innerText = cName;
+
+    const qLead = query(collection(db, "users"), where("circle", "==", cName));
+    unsubLead = onSnapshot(qLead, (snap) => {
+      let list = []; snap.forEach(d => list.push(d.data()));
+      list.sort((a, b) => (b.weeklySec || 0) - (a.weeklySec || 0));
+      document.getElementById('leaderboardContainer').innerHTML = list.map((u, i) => `
+        <div class="list-item">
+          <span><b>#${i+1}</b> ${u.name} <small style="color:#38bdf8;">(${u.batch})</small></span>
+          <strong style="color:#34d399;">${fmtTime(u.weeklySec || 0)}</strong>
+        </div>`).join('');
+    });
+
+    const qChat = query(collection(db, "messages"), where("circle", "==", cName));
+    unsubChat = onSnapshot(qChat, (snap) => {
+      let msgs = []; snap.forEach(d => msgs.push(d.data()));
+      msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+      const box = document.getElementById('chatBox'); box.innerHTML = "";
+      msgs.forEach(m => {
+        const isMe = m.uid === currentUser.uid;
+        box.innerHTML += `<div class="msg ${isMe ? 'msg-me' : 'msg-other'}"><small>${m.sender} (${m.batch})</small>${m.text}</div>`;
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  window.sendMessage = async () => {
+    const inp = document.getElementById('chatInput'), txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = "";
+    await addDoc(collection(db, "messages"), { circle: userData.circle || "Public", uid: currentUser.uid, sender: userData.name, batch: userData.batch, text: txt, ts: Date.now() });
+  };
+
+  function renderAll() {
+    document.getElementById('topUserName').innerText = userData.name;
+    document.getElementById('topUserBatch').innerText = userData.batch;
+    document.getElementById('repName').innerText = userData.name;
+    document.getElementById('repBatch').innerText = userData.batch;
+    document.getElementById('repDate').innerText = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+    document.getElementById('goalInput').value = userData.goalHours;
+    document.getElementById('repGoal').innerText = `${userData.goalHours}h`;
+
+    const subs = userData.subjects || {}, keys = Object.keys(subs);
+    let total = 0; keys.forEach(k => total += subs[k]);
+    document.getElementById('repTotal').innerText = fmtTime(total);
+    const pct = Math.min(100, Math.round((total / (userData.goalHours * 3600)) * 100));
+    document.getElementById('repBadge').innerText = `${pct}% GOAL`;
+
+    document.getElementById('repSubjectsList').innerHTML = keys.map(k => `<div class="sub-card"><b>${k}</b>: ${fmtTime(subs[k])}</div>`).join('');
+    renderTodos();
+
+    if (window.Chart) {
+      const ctx = document.getElementById('studyPieChart').getContext('2d');
+      if (pieChart) pieChart.destroy();
+      pieChart = new Chart(ctx, {
+        type: 'pie',
+        data: { labels: keys.length ? keys : ['No Study Yet'], datasets: [{ data: keys.length ? keys.map(k => Math.round(subs[k]/60) || 1) :, backgroundColor: ['#0d9488','#f97316','#3b82f6','#eab308','#8b5cf6','#ec4899'] }] },
+        options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+    }
   }
 });
-
-async function saveUser() { if (currentUser) await setDoc(doc(db, "users", currentUser.uid), userData, { merge: true }); }
-function fmtTime(s) { const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return h > 0 ? `${h}h ${m}m` : `${m}m ${s%60}s`; }
-window.updateGoal = async () => { userData.goalHours = parseFloat(document.getElementById('goalInput').value) || 8; await saveUser(); renderAll(); };
-
-window.toggleTimer = async () => {
-  const btn = document.getElementById('toggleBtn'), sub = document.getElementById('subjectInput').value.trim();
-  if (!timerInt) {
-    if (!sub) return alert("আগে বিষয়ের নাম লিখুন!");
-    timerInt = setInterval(() => {
-      secElapsed++;
-      document.getElementById('timerDisplay').innerText = `${String(Math.floor(secElapsed/3600)).padStart(2,'0')}:${String(Math.floor((secElapsed%3600)/60)).padStart(2,'0')}:${String(secElapsed%60).padStart(2,'0')}`;
-    }, 1000);
-    btn.innerText = "⏹ পড়া শেষ ও সেভ করুন (Stop)"; btn.className = "btn-stop";
-  } else {
-    clearInterval(timerInt); timerInt = null;
-    userData.subjects[sub] = (userData.subjects[sub] || 0) + secElapsed;
-    userData.weeklySec = (userData.weeklySec || 0) + secElapsed;
-    secElapsed = 0; document.getElementById('timerDisplay').innerText = "00:00:00";
-    btn.innerText = "▶ পড়া শুরু করুন (Start)"; btn.className = "btn-start";
-    await saveUser(); renderAll();
-  }
-};
-
-window.addTodo = async () => {
-  const txt = document.getElementById('todoInput').value.trim();
-  if (!txt) return;
-  userData.todos = userData.todos || [];
-  userData.todos.push({ text: txt, done: false });
-  document.getElementById('todoInput').value = "";
-  await saveUser(); renderTodos();
-};
-
-window.toggleTodo = async (idx) => { userData.todos[idx].done = !userData.todos[idx].done; await saveUser(); renderTodos(); };
-window.delTodo = async (idx) => { userData.todos.splice(idx, 1); await saveUser(); renderTodos(); };
-
-function renderTodos() {
-  const box = document.getElementById('todoListContainer');
-  box.innerHTML = (userData.todos || []).map((t, i) => `
-    <div class="list-item">
-      <span onclick="window.toggleTodo(${i})" style="cursor:pointer;" class="${t.done ? 'todo-done' : ''}">${t.done ? '☑️' : '⬜'} ${t.text}</span>
-      <button class="btn-sm" style="background:#ef4444; color:white;" onclick="window.delTodo(${i})">✕</button>
-    </div>`).join('') || '<p style="font-size:12px; color:#94a3b8;">কোনো কাজ যোগ করা হয়নি।</p>';
-}
-
-window.joinCircle = async () => {
-  const code = document.getElementById('circleCodeInput').value.trim();
-  if (!code) return alert("সার্কেল কোড লিখুন!");
-  userData.circle = code; await saveUser(); renderAll(); listenCircleData();
-  alert(`আপনি "${code}" সার্কেলে যুক্ত হয়েছেন!`);
-};
-
-function listenCircleData() {
-  if (unsubLead) unsubLead();
-  if (unsubChat) unsubChat();
-  const cName = userData.circle || "Public";
-  document.getElementById('currentCircleDisplay').innerText = cName;
-  document.getElementById('chatCircleName').innerText = cName;
-
-  const qLead = query(collection(db, "users"), where("circle", "==", cName));
-  unsubLead = onSnapshot(qLead, (snap) => {
-    let list = []; snap.forEach(d => list.push(d.data()));
-    list.sort((a, b) => (b.weeklySec || 0) - (a.weeklySec || 0));
-    document.getElementById('leaderboardContainer').innerHTML = list.map((u, i) => `
-      <div class="list-item">
-        <span><b>#${i+1}</b> ${u.name} <small style="color:#38bdf8;">(${u.batch})</small></span>
-        <strong style="color:#34d399;">${fmtTime(u.weeklySec || 0)}</strong>
-      </div>`).join('');
-  });
-
-  const qChat = query(collection(db, "messages"), where("circle", "==", cName));
-  unsubChat = onSnapshot(qChat, (snap) => {
-    let msgs = []; snap.forEach(d => msgs.push(d.data()));
-    msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    const box = document.getElementById('chatBox'); box.innerHTML = "";
-    msgs.forEach(m => {
-      const isMe = m.uid === currentUser.uid;
-      box.innerHTML += `<div class="msg ${isMe ? 'msg-me' : 'msg-other'}"><small>${m.sender} (${m.batch})</small>${m.text}</div>`;
-    });
-    box.scrollTop = box.scrollHeight;
-  });
-}
-
-window.sendMessage = async () => {
-  const inp = document.getElementById('chatInput'), txt = inp.value.trim();
-  if (!txt) return;
-  inp.value = "";
-  await addDoc(collection(db, "messages"), { circle: userData.circle || "Public", uid: currentUser.uid, sender: userData.name, batch: userData.batch, text: txt, ts: Date.now() });
-};
-
-function renderAll() {
-  document.getElementById('topUserName').innerText = userData.name;
-  document.getElementById('topUserBatch').innerText = userData.batch;
-  document.getElementById('repName').innerText = userData.name;
-  document.getElementById('repBatch').innerText = userData.batch;
-  document.getElementById('repDate').innerText = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-  document.getElementById('goalInput').value = userData.goalHours;
-  document.getElementById('repGoal').innerText = `${userData.goalHours}h`;
-
-  const subs = userData.subjects || {}, keys = Object.keys(subs);
-  let total = 0; keys.forEach(k => total += subs[k]);
-  document.getElementById('repTotal').innerText = fmtTime(total);
-  const pct = Math.min(100, Math.round((total / (userData.goalHours * 3600)) * 100));
-  document.getElementById('repBadge').innerText = `${pct}% GOAL`;
-
-  document.getElementById('repSubjectsList').innerHTML = keys.map(k => `<div class="sub-card"><b>${k}</b>: ${fmtTime(subs[k])}</div>`).join('');
-  renderTodos();
-
-  const ctx = document.getElementById('studyPieChart').getContext('2d');
-  if (pieChart) pieChart.destroy();
-  pieChart = new Chart(ctx, {
-    type: 'pie',
-    data: { labels: keys.length ? keys : ['No Study Yet'], datasets: [{ data: keys.length ? keys.map(k => Math.round(subs[k]/60) || 1) :, backgroundColor: ['#0d9488','#f97316','#3b82f6','#eab308','#8b5cf6','#ec4899'] }] },
-    options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
-  });
-}
 
 window.switchTab = (name, el) => {
   document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
@@ -344,7 +355,7 @@ window.switchTab = (name, el) => {
 
 window.downloadReport = () => {
   const btn = document.getElementById('dlBtn'); btn.innerText = "⏳ তৈরি হচ্ছে...";
-  html2canvas(document.getElementById('report-card'), { scale: 2 }).then(c => {
+  window.html2canvas(document.getElementById('report-card'), { scale: 2 }).then(c => {
     const url = c.toDataURL("image/png");
     document.getElementById('previewImg').src = url;
     document.getElementById('directDownloadLink').href = url;
