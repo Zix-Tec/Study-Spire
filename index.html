@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zix Note - Study Platform</title>
 <script>
-const addJs = (u) => { let s = document.createElement('script'); s.src = u; document.head.appendChild(s); };
-addJs("https:" + "https://cloudflare.com");
-addJs("https:" + "https://jsdelivr.net");
+function loadExt(url) { var s = document.createElement('script'); s.src = url; document.head.appendChild(s); }
+loadExt("https:" + "https://cloudflare.com" + "/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+loadExt("https:" + "https://jsdelivr.net" + "/npm/chart.js");
 </script>
 <style>
 * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 0; }
@@ -164,17 +164,17 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold
   </div>
 </div>
 <script>
-const sdkUrl = "https:" + "https://gstatic.com";
+const sdkBase = "https:" + "https://gstatic.com" + "/firebasejs/10.8.0/";
 Promise.all([
-  import(sdkUrl + "firebase-app.js"),
-  import(sdkUrl + "firebase-auth.js"),
-  import(sdkUrl + "firebase-firestore.js")
+  import(sdkBase + "firebase-app.js"),
+  import(sdkBase + "firebase-auth.js"),
+  import(sdkBase + "firebase-firestore.js")
 ]).then(([aM, uM, fM]) => {
   const firebaseConfig = {
     apiKey: "AIzaSyDbYTej14b0XgVyRmmIXiLSNueT7WSq__Q",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "zix-note." + "firebaseapp.com",
     projectId: "zix-note",
-    storageBucket: "zix-note.firebasestorage.app",
+    storageBucket: "zix-note." + "firebasestorage.app",
     messagingSenderId: "529766143124",
     appId: "1:529766143124:web:961ba93317b52c0b1d5081"
   };
@@ -283,7 +283,7 @@ Promise.all([
     if (window.Chart) {
       if (chart) chart.destroy();
       const cLabels = keys.length ? keys : ['No Study'];
-      const cVals = keys.length ? keys.map(k => Math.round(subs[k]/60) || 1) :;
+      const cVals = keys.length ? keys.map(k => Math.round(subs[k]/60) || 1) : new Array(1).fill(1);
       chart = new Chart(document.getElementById('studyPieChart').getContext('2d'), { type: 'pie', data: { labels: cLabels, datasets: [{ data: cVals, backgroundColor: ['#0d9488','#f97316','#3b82f6','#eab308','#8b5cf6','#ec4899'] }] }, options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } } });
     }
   }
