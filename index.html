@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head> <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon-192-v2.png">
 <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
@@ -64,7 +64,7 @@ th:last-child, td:last-child { text-align: right; }
   #splash {
     position: fixed; inset: 0; z-index: 9999;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 38%, #5B54E0, #3F35B8 40%, #1E1B4B);
+    background: #1E1B4B;
     color: #fff; text-align: center; padding: 24px;
     transition: opacity .5s, visibility .5s;
   }
@@ -244,7 +244,7 @@ function render() {
   }).join('');
 
   $('report').innerHTML = `
-    <div class="bar teal r-head"><img src="icon-192.png" alt=""><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
     <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
     <div class="r-exam"><span>EXAM · ${data.level} · ${esc(data.exam || '—')}${data.examDate ? ' · ' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
     <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
