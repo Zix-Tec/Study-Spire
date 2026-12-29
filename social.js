@@ -312,10 +312,14 @@ setInterval(() => push().catch(console.error), 5000);
 /* ===== সেটিংসে Authentication ===== */
 document.addEventListener('DOMContentLoaded', () => {
   if (!$('sDark')) return;
-  $('sDark').closest('.box').parentNode.insertAdjacentHTML('afterbegin', `<div class="box"><h4>Authentication</h4>
+  $('sDark').closest('.box').parentNode.insertAdjacentHTML('beforeend', `<div class="box"><h4>Authentication</h4>
     <p id="authInfo" style="margin:0 0 10px;overflow-wrap:anywhere">অপেক্ষা করুন…</p>
     <button class="wide green" id="authBtn" hidden></button></div>`);
+  // বন্ধু ট্যাবে লগইন/লগআউট বাটন লুকানো থাকবে
+  document.head.insertAdjacentHTML('beforeend', '<style>#social #login, #social #logout { display:none; }</style>');
+  $('social').insertAdjacentHTML('afterbegin', '<p id="loginHint" hidden>বন্ধু ফিচার ব্যবহার করতে প্রোফাইল → সেটিংসের একদম নিচ থেকে লগইন করুন।</p>');
   auth.onAuthStateChanged(user => {
+    $('loginHint').hidden = !!user;
     const info = $('authInfo'), btn = $('authBtn');
     info.textContent = user ? `লগইন করা আছে: ${user.email || 'ইমেইল পাওয়া যায়নি'}` : 'আপনি লগইন করেননি।';
     btn.textContent = user ? 'লগআউট' : 'Google দিয়ে লগইন করুন';
