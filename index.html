@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zix Note - Study Report</title>
+<script src="https://cloudflare.com"></script>
+<style>
+* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 0; }
+body { background-color: #111827; color: #1f2937; display: flex; flex-direction: column; align-items: center; padding: 15px; min-height: 100vh; }
+.controls { width: 100%; max-width: 460px; background: #1f2937; color: white; padding: 15px; border-radius: 14px; margin-bottom: 16px; border: 1px solid #374151; }
+.controls h3 { font-size: 15px; margin-bottom: 10px; color: #34d399; }
+.input-group { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+input { padding: 9px 10px; border-radius: 8px; border: 1px solid #4b5563; background: #374151; color: white; font-size: 13px; flex: 1; min-width: 120px; }
+button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+.btn-start { background: #10b981; color: white; width: 100%; font-size: 15px; }
+.btn-stop { background: #ef4444; color: white; width: 100%; font-size: 15px; }
+.btn-download { background: #f59e0b; color: #111827; width: 100%; margin-top: 10px; }
+.btn-reset { background: #4b5563; color: #e5e7eb; font-size: 11px; padding: 5px 10px; margin-top: 8px; }
+.live-timer { text-align: center; font-size: 32px; font-weight: bold; margin: 8px 0; color: #34d399; font-variant-numeric: tabular-nums; }
+#report-card { width: 100%; max-width: 460px; background: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+.header { background: #0f766e; color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+.header-left h1 { font-size: 20px; font-weight: 700; }
+.header-left p { font-size: 12px; opacity: 0.9; }
+.header-right { font-size: 12px; opacity: 0.95; }
+.profile-bar { padding: 14px 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+.profile-bar small { font-size: 10px; color: #6b7280; font-weight: 700; display: block; margin-bottom: 2px; }
+.profile-bar h2 { font-size: 18px; color: #111827; font-weight: 700; }
+.badge { background: #10b981; color: white; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.exam-bar { background: #f9fafb; padding: 10px 20px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #e5e7eb; color: #374151; }
+.exam-bar b { color: #0f766e; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 20px; text-align: center; }
+.stat-box { background: #f9fafb; padding: 10px 6px; border-radius: 8px; border: 1px solid #e5e7eb; }
+.stat-box small { font-size: 11px; color: #6b7280; display: block; margin-bottom: 3px; }
+.stat-box strong { font-size: 16px; color: #111827; }
+.summary-strip { background: #0f766e; color: white; padding: 8px 20px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.sub-strip { background: #ecfdf5; color: #065f46; padding: 6px 20px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; border-bottom: 1px solid #d1fae5; }
+.subjects-list { padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+.subject-card { border-radius: 8px; padding: 12px; border-left: 4px solid #10b981; background: #f0fdf4; }
+.subject-card:nth-child(2n) { border-left-color: #f97316; background: #fff7ed; }
+.subject-card:nth-child(3n) { border-left-color: #eab308; background: #fefce8; }
+.subject-card:nth-child(4n) { border-left-color: #3b82f6; background: #eff6ff; }
+.sub-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.sub-title { font-weight: 700; font-size: 15px; color: #111827; }
+.sub-count { font-size: 11px; color: #6b7280; display: block; }
+.sub-time { font-weight: 700; font-size: 14px; color: #0f766e; }
+.session-table { width: 100%; font-size: 11.5px; color: #4b5563; border-collapse: collapse; margin-top: 4px; }
+.session-table th { text-align: left; font-size: 10px; color: #9ca3af; padding-bottom: 4px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.session-table th:last-child, .session-table td:last-child { text-align: right; }
+.session-table td { padding: 4px 0; }
+.total-row { border-top: 1px solid rgba(0,0,0,0.08); font-weight: 700; color: #111827; margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; font-size: 12.5px; }
+.footer { text-align: center; padding: 12px; font-size: 10.5px; color: #9ca3af; background: #f9fafb; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="controls">
+<h3>⚙️ Zix Note কন্ট্রোল প্যানেল</h3>
+<div class="input-group">
+<input type="text" id="userNameInput" placeholder="আপনার নাম" onchange="updateSettings()">
+<input type="number" id="goalInput" placeholder="Goal (ঘণ্টা)" value="10" onchange="updateSettings()">
+</div>
+<div class="input-group">
+<input type="text" id="examNameInput" placeholder="পরীক্ষার নাম (যেমন: HSC · 1 Jun 2027)" onchange="updateSettings()">
+<input type="date" id="examDateInput" onchange="updateSettings()">
+</div>
+<div class="input-group">
+<input type="text" id="subjectInput" placeholder="বিষয় (যেমন: Botany, Physics)">
+<input type="text" id="chapterInput" placeholder="অধ্যায় (ঐচ্ছিক)">
+</div>
+<div class="live-timer" id="timerDisplay">00:00:00</div>
+<button id="toggleBtn" class="btn-start" onclick="toggleTimer()">▶ পড়া শুরু করুন (Start)</button>
+<button class="btn-download" onclick="downloadReport()">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
+<div style="text-align: right;">
+<button class="btn-reset" onclick="resetToday()">সব ডাটা রিসেট করুন</button>
+</div>
+</div>
+<div id="report-card">
+<div class="header">
+<div class="header-left"><h1>Zix Note</h1><p>Study Report</p></div>
+<div class="header-right" id="currentDateDisplay"></div>
+</div>
+<div class="profile-bar">
+<div><small>NAME</small><h2 id="displayName">Musfiq Kazi</h2></div>
+<div class="badge" id="goalPercentBadge">BEST · 0%</div>
+</div>
+<div class="exam-bar">
+<span>EXAM · <b id="displayExam">HSC · 1 Jun 2027</b></span>
+<span><b id="daysLeftDisplay">0 days left</b></span>
+</div>
+<div class="stats-grid">
+<div class="stat-box"><small>Total studied</small><strong id="totalStudiedTop">0m</strong></div>
+<div class="stat-box"><small>Goal</small><strong id="goalDisplayTop">10h 00m</strong></div>
+<div class="stat-box"><small>Subjects</small><strong id="subjectCountTop">0</strong></div>
+</div>
+<div class="summary-strip"><span id="stripDate">Today</span><span id="stripTotalTime">0m</span></div>
+<div class="sub-strip"><span id="stripGoalInfo">Goal 10h 00m · Studied 0m</span><span id="stripStatus">Not completed (0%)</span></div>
+<div class="subjects-list" id="subjectsContainer"><p style="text-align: center; color: #9ca3af; font-size: 13px;">উপরে বিষয়ের নাম লিখে Start চাপুন!</p></div>
+<div class="footer">Zix Note • Created by Musfiq<br><span id="generatedTime"></span></div>
+</div>
+<script>
+let timerInterval = null, secondsElapsed = 0, startTimeStr = "";
+let studyData = JSON.parse(localStorage.getItem('zixNoteProData')) || { name: "Musfiq Kazi", examName: "HSC · 1 Jun 2027", examDate: "2027-06-01", goalHours: 10, subjects: {} };
+function formatDuration(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : (m > 0 ? `${m}m` : `${s}s`); }
+function formatClock(date) { return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+function updateSettings() { studyData.name = document.getElementById('userNameInput').value || "Musfiq Kazi"; studyData.examName = document.getElementById('examNameInput').value || "HSC · 1 Jun 2027"; studyData.examDate = document.getElementById('examDateInput').value || "2027-06-01"; studyData.goalHours = parseFloat(document.getElementById('goalInput').value) || 10; saveAndRender(); }
+function toggleTimer() {
+const btn = document.getElementById('toggleBtn'), subInput = document.getElementById('subjectInput').value.trim();
+if (!timerInterval) {
+if (!subInput) { alert("আগে বিষয়ের নাম (Subject) লিখুন!"); return; }
+startTimeStr = formatClock(new Date());
+timerInterval = setInterval(() => { secondsElapsed++; document.getElementById('timerDisplay').innerText = `${String(Math.floor(secondsElapsed / 3600)).padStart(2, '0')}:${String(Math.floor((secondsElapsed % 3600) / 60)).padStart(2, '0')}:${String(secondsElapsed % 60).padStart(2, '0')}`; }, 1000);
+btn.innerText = "⏹ পড়া শেষ ও সেভ করুন (Stop)"; btn.className = "btn-stop";
+} else {
+clearInterval(timerInterval); timerInterval = null;
+const endTimeStr = formatClock(new Date()), chapter = document.getElementById('chapterInput').value.trim() || "-";
+if (!studyData.subjects[subInput]) studyData.subjects[subInput] = { totalSec: 0, sessions: [] };
+studyData.subjects[subInput].totalSec += secondsElapsed;
+studyData.subjects[subInput].sessions.push({ time: `${startTimeStr} - ${endTimeStr}`, chapter: chapter, duration: formatDuration(secondsElapsed) });
+secondsElapsed = 0; document.getElementById('timerDisplay').innerText = "00:00:00"; btn.innerText = "▶ পড়া শুরু করুন (Start)"; btn.className = "btn-start"; saveAndRender();
+}
+}
+function saveAndRender() {
+localStorage.setItem('zixNoteProData', JSON.stringify(studyData));
+document.getElementById('userNameInput').value = studyData.name; document.getElementById('examNameInput').value = studyData.examName; document.getElementById('examDateInput').value = studyData.examDate; document.getElementById('goalInput').value = studyData.goalHours;
+document.getElementById('displayName').innerText = studyData.name; document.getElementById('displayExam').innerText = studyData.examName;
+const today = new Date(), dateStr = today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+document.getElementById('currentDateDisplay').innerText = dateStr; document.getElementById('stripDate').innerText = dateStr; document.getElementById('generatedTime').innerText = `Generated: ${today.toLocaleString()}`;
+const diffDays = Math.ceil((new Date(studyData.examDate) - today) / (1000 * 60 * 60 * 24));
+document.getElementById('daysLeftDisplay').innerText = diffDays > 0 ? `${diffDays} days left` : "Exam Started";
+let grandTotalSec = 0; const subKeys = Object.keys(studyData.subjects); subKeys.forEach(k => grandTotalSec += studyData.subjects[k].totalSec);
+const percent = Math.min(100, Math.round((grandTotalSec / (studyData.goalHours * 3600)) * 100));
+document.getElementById('goalPercentBadge').innerText = `BEST · ${percent}%`; document.getElementById('totalStudiedTop').innerText = formatDuration(grandTotalSec); document.getElementById('goalDisplayTop').innerText = `${studyData.goalHours}h 00m`; document.getElementById('subjectCountTop').innerText = subKeys.length; document.getElementById('stripTotalTime').innerText = formatDuration(grandTotalSec); document.getElementById('stripGoalInfo').innerText = `Goal ${studyData.goalHours}h 00m · Studied ${formatDuration(grandTotalSec)}`; document.getElementById('stripStatus').innerText = percent >= 100 ? "Completed (100%)" : `Not completed (${percent}%)`;
+const container = document.getElementById('subjectsContainer');
+if (subKeys.length === 0) { container.innerHTML = `<p style="text-align: center; color: #9ca3af; font-size: 13px;">উপরে বিষয়ের নাম লিখে Start চাপুন!</p>`; return; }
+container.innerHTML = "";
+subKeys.forEach(sub => {
+const item = studyData.subjects[sub], subPercent = grandTotalSec > 0 ? Math.round((item.totalSec / grandTotalSec) * 100) : 0;
+let rows = item.sessions.map(s => `<tr><td>↳ ${s.time}</td><td>${s.chapter}</td><td>${s.duration}</td></tr>`).join('');
+container.innerHTML += `<div class="subject-card"><div class="sub-header"><div><div class="sub-title">${sub}</div><span class="sub-count">Studied ${item.sessions.length} times</span></div><div class="sub-time">${formatDuration(item.totalSec)} · ${subPercent}%</div></div><table class="session-table"><thead><tr><th>TIME</th><th>CHAPTER</th><th>DURATION</th></tr></thead><tbody>${rows}</tbody></table><div class="total-row"><span>Total ${sub}</span><span>${formatDuration(item.totalSec)}</span></div></div>`;
+});
+}
+function downloadReport() { html2canvas(document.getElementById('report-card'), { scale: 2 }).then(canvas => { const link = document.createElement('a'); link.download = `Zix-Note-Report.png`; link.href = canvas.toDataURL(); link.click(); }); }
+function resetToday() { if (confirm("সব পড়াশোনার হিসাব মুছে ফেলবেন?")) { studyData.subjects = {}; saveAndRender(); } }
+saveAndRender();
+</script>
+</body>
+</html>
