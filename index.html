@@ -50,6 +50,9 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold
 .session-table td { padding: 4px 0; }
 .total-row { border-top: 1px solid rgba(0,0,0,0.08); font-weight: 700; color: #111827; margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; font-size: 12.5px; }
 .footer { text-align: center; padding: 12px; font-size: 10.5px; color: #9ca3af; background: #f9fafb; border-top: 1px solid #e5e7eb; }
+#previewModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 999; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+#previewModal img { max-width: 100%; max-height: 75vh; border-radius: 10px; border: 2px solid white; }
+.modal-btns { display: flex; gap: 10px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -69,7 +72,7 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold
 </div>
 <div class="live-timer" id="timerDisplay">00:00:00</div>
 <button id="toggleBtn" class="btn-start" onclick="toggleTimer()">▶ পড়া শুরু করুন (Start)</button>
-<button class="btn-download" onclick="downloadReport()">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
+<button id="dlBtn" class="btn-download" onclick="downloadReport()">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
 <div style="text-align: right;">
 <button class="btn-reset" onclick="resetToday()">সব ডাটা রিসেট করুন</button>
 </div>
@@ -96,6 +99,14 @@ button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold
 <div class="sub-strip"><span id="stripGoalInfo">Goal 10h 00m · Studied 0m</span><span id="stripStatus">Not completed (0%)</span></div>
 <div class="subjects-list" id="subjectsContainer"><p style="text-align: center; color: #9ca3af; font-size: 13px;">উপরে বিষয়ের নাম লিখে Start চাপুন!</p></div>
 <div class="footer">Zix Note • Created by Musfiq<br><span id="generatedTime"></span></div>
+</div>
+<div id="previewModal">
+<p style="color:white; font-size:13px; margin-bottom:8px;">ছবিটি সেভ করতে নিচের বাটনে চাপুন বা ছবির ওপর চেপে ধরে Save করুন:</p>
+<img id="previewImg" src="" alt="Report">
+<div class="modal-btns">
+<a id="directDownloadLink" download="Zix-Note-Report.png" style="background:#10b981; color:white; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">⬇ Download</a>
+<button onclick="document.getElementById('previewModal').style.display='none'" style="background:#ef4444; color:white;">বন্ধ করুন</button>
+</div>
 </div>
 <script>
 let timerInterval = null, secondsElapsed = 0, startTimeStr = "";
@@ -139,7 +150,17 @@ let rows = item.sessions.map(s => `<tr><td>↳ ${s.time}</td><td>${s.chapter}</t
 container.innerHTML += `<div class="subject-card"><div class="sub-header"><div><div class="sub-title">${sub}</div><span class="sub-count">Studied ${item.sessions.length} times</span></div><div class="sub-time">${formatDuration(item.totalSec)} · ${subPercent}%</div></div><table class="session-table"><thead><tr><th>TIME</th><th>CHAPTER</th><th>DURATION</th></tr></thead><tbody>${rows}</tbody></table><div class="total-row"><span>Total ${sub}</span><span>${formatDuration(item.totalSec)}</span></div></div>`;
 });
 }
-function downloadReport() { html2canvas(document.getElementById('report-card'), { scale: 2 }).then(canvas => { const link = document.createElement('a'); link.download = `Zix-Note-Report.png`; link.href = canvas.toDataURL(); link.click(); }); }
+function downloadReport() {
+const dlBtn = document.getElementById('dlBtn');
+dlBtn.innerText = "⏳ ছবি তৈরি হচ্ছে...";
+html2canvas(document.getElementById('report-card'), { scale: 2, useCORS: true }).then(canvas => {
+const imgData = canvas.toDataURL("image/png");
+document.getElementById('previewImg').src = imgData;
+document.getElementById('directDownloadLink').href = imgData;
+document.getElementById('previewModal').style.display = 'flex';
+dlBtn.innerText = "📸 রিপোর্ট ছবি হিসেবে সেভ করুন";
+}).catch(err => { alert("আবার চেষ্টা করুন: " + err); dlBtn.innerText = "📸 রিপোর্ট ছবি হিসেবে সেভ করুন"; });
+}
 function resetToday() { if (confirm("সব পড়াশোনার হিসাব মুছে ফেলবেন?")) { studyData.subjects = {}; saveAndRender(); } }
 saveAndRender();
 </script>
