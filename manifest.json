@@ -1,0 +1,15 @@
+{
+  "name": "Zix Note",
+  "short_name": "Zix Note",
+  "start_url": "/zix-note/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
