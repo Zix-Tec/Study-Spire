@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head> <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zix Note - Study Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: #111827; color: #1f2937; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.controls, #report, .modal-box { width: 100%; max-width: 460px; }
+.controls { background: #1f2937; border-radius: 16px; padding: 16px; }
+h3 { color: #34d399; font-size: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+input, select { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid #4b5563; background: #374151; color: #fff; }
+.timer { color: #34d399; font-size: 40px; font-weight: 700; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+button, .btn { border: 0; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; text-align: center; }
+.wide { width: 100%; margin-bottom: 8px; }
+.green { background: #10b981; color: #fff; }
+.red { background: #ef4444; color: #fff; }
+.orange { background: #f59e0b; color: #111827; }
+.gray { background: #4b5563; color: #fff; font-size: 12px; padding: 8px 12px; float: right; }
+.controls::after { content: ""; display: block; clear: both; }
+#report { background: #fff; border-radius: 16px; overflow: hidden; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 20px; }
+.teal { background: #0f766e; color: #fff; }
+.light { background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+.bar h1 { font-size: 22px; }
+.bar small { font-size: 12px; display: block; }
+.badge { background: #10b981; color: #fff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px; text-align: center; }
+.stats div { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; font-size: 12px; color: #6b7280; }
+.stats b { display: block; font-size: 17px; color: #111827; }
+#list { padding: 16px 20px; }
+.card { border-left: 4px solid; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; }
+.card header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 4px 0; vertical-align: top; }
+th:last-child, td:last-child { text-align: right; }
+#tasks { list-style: none; color: #fff; margin-bottom: 8px; }
+#tasks li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+#tasks input { flex: none; }
+#tasks span { flex: 1; overflow-wrap: anywhere; }
+#tasks button { padding: 4px 10px; background: #4b5563; color: #fff; }
+.pie { display: block; width: 150px; height: 150px; margin: 0 auto 12px; }
+.todo { padding: 0 20px 12px; font-size: 13px; }
+.footer { text-align: center; font-size: 11px; color: #9ca3af; padding: 12px; }
+#modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); padding: 16px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#modal img { max-width: 100%; max-height: 75%; }
+.modal-box { display: flex; gap: 8px; }
+.modal-box > * { flex: 1; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <h3>⚙️ Zix Note কন্ট্রোল প্যানেল</h3>
+  <div class="row">
+    <input id="name" placeholder="আপনার নাম">
+    <input id="goal" type="number" min="0" step="0.5" placeholder="Goal (ঘণ্টা)">
+  </div>
+  <div class="row">
+    <select id="level"><option>SSC</option><option selected>HSC</option><option>Admission</option></select>
+  </div>
+  <div class="row">
+    <input id="exam" placeholder="পরীক্ষার নাম">
+    <input id="examDate" type="date">
+  </div>
+  <div class="row">
+    <input id="subject" placeholder="বিষয়">
+    <input id="chapter" placeholder="অধ্যায় (ঐচ্ছিক)">
+  </div>
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="wide green" id="toggle"></button>
+  <button class="wide orange" id="download">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
+  <div class="row">
+    <input id="task" placeholder="আজকের কাজ লিখুন">
+    <button class="green" id="addTask">যোগ</button>
+  </div>
+  <ul id="tasks"></ul>
+  <button class="gray" id="reset">সব ডাটা রিসেট করুন</button>
+</div>
+
+<div id="report"></div>
+
+<div id="modal">
+  <img id="preview" alt="Report">
+  <div class="modal-box">
+    <a class="btn green" id="link">ডাউনলোড</a>
+    <button class="red" id="close">বন্ধ করুন</button>
+  </div>
+</div>
+
+<script>
+const KEY = 'zixNoteV2';
+const $ = id => document.getElementById(id);
+const fields = ['level', 'name', 'goal', 'exam', 'examDate'];
+let data = { level: 'HSC', todos: {}, name: '', goal: 1, exam: '', examDate: '', days: {}, running: null };
+try { Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+const pad = n => String(n).padStart(2, '0');
+// data.roll ঘণ্টার আগ পর্যন্ত আগের দিন ধরা হয়
+const dayKey = t => { const d = new Date(t - (data.roll || 0) * 3600000); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function duration(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (h) return `${h}h ${pad(m)}m`;
+  if (data.hideSecs) return `${m}m`;
+  if (m) return `${m}m ${pad(s)}s`;
+  return `${s}s`;
+}
+
+function percents(list) {
+  const sum = list.reduce((a, b) => a + b, 0);
+  if (!sum) return list.map(() => 0);
+  const raw = list.map(v => v * 100 / sum), out = raw.map(Math.floor);
+  const left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0])
+    .slice(0, left).forEach(([, i]) => out[i]++);
+  return out;
+}
+
+const today = () => (data.todos[dayKey(new Date())] ||= []);
+
+function pie(values, colors) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 300;
+  const x = c.getContext('2d'), sum = values.reduce((a, b) => a + b, 0);
+  if (!sum) return '';
+  let start = -Math.PI / 2;
+  values.forEach((v, i) => {
+    const end = start + v / sum * Math.PI * 2;
+    x.fillStyle = colors[i % colors.length][0];
+    x.beginPath(); x.moveTo(150, 150); x.arc(150, 150, 148, start, end); x.fill();
+    start = end;
+  });
+  return `<img class="pie" src="${c.toDataURL()}" alt="Pie chart">`;
+}
+
+function renderTasks() {
+  $('tasks').innerHTML = today().map((t, i) =>
+    `<li><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span><button data-del="${i}">✕</button></li>`).join('');
+}
+
+function render() {
+  const now = new Date();
+  const dateText = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const sessions = data.days[dayKey(now)] || [];
+  const subjects = new Map();
+  sessions.forEach(s => {
+    if (!subjects.has(s.subject)) subjects.set(s.subject, []);
+    subjects.get(s.subject).push(s);
+  });
+  const totals = [...subjects.values()].map(l => l.reduce((a, s) => a + s.sec, 0));
+  const total = totals.reduce((a, b) => a + b, 0);
+  const goalSec = Math.round((Number(data.goal) || 0) * 3600);
+  const done = goalSec ? Math.min(100, Math.floor(total * 100 / goalSec)) : 0;
+  const goalText = goalSec ? duration(goalSec) : '—';
+  const badge = done >= 100 ? 'BEST' : done >= 50 ? 'GOOD' : 'STARTED';
+  const days = data.examDate
+    ? Math.round((new Date(data.examDate + 'T00:00') - new Date(dayKey(now) + 'T00:00')) / 86400000)
+    : null;
+  const colors = [['#10b981', '#f0fdf4'], ['#f97316', '#fff7ed'], ['#3b82f6', '#eff6ff'], ['#a855f7', '#faf5ff'], ['#db2777', '#fdf2f8'], ['#0891b2', '#ecfeff'], ['#ca8a04', '#fefce8'], ['#dc2626', '#fef2f2']];
+  const shares = percents(totals);
+
+  const cards = [...subjects].map(([sub, list], i) => {
+    const [line, bg] = colors[i % colors.length];
+    const rows = list.map(s =>
+      `<tr><td>└ ${clock(s.start)} - ${clock(s.end)}</td><td>${esc(s.chapter || '—')}</td><td style="color:${line}"><b>${duration(s.sec)}</b></td></tr>`).join('');
+    return `<div class="card" style="border-color:${line};background:${bg}">
+      <header style="color:${line}"><div><b>${esc(sub)}</b><br><small>Studied ${list.length} ${list.length === 1 ? 'time' : 'times'}</small></div>
+      <b>${duration(totals[i])} · ${shares[i]}%</b></header>
+      <div class="r-bar"><i style="width:${shares[i]}%;background:${line}"></i></div>
+      <table><tr><th>TIME</th><th>CHAPTER</th><th>DURATION</th></tr>${rows}</table>
+      <div class="r-total"><span>Total ${esc(sub)}</span><span style="color:${line}">${duration(totals[i])}</span></div></div>`;
+  }).join('');
+
+  const summary = [...subjects].map(([sub, list], i) => {
+    const byChapter = new Map();
+    list.forEach(s => byChapter.set(s.chapter || 'অধ্যায় লেখা নেই', (byChapter.get(s.chapter || 'অধ্যায় লেখা নেই') || 0) + s.sec));
+    return `<div style="margin-bottom:10px;font-size:13px">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span><span style="color:${colors[i % colors.length][0]}">●</span> ${esc(sub)}</span><span>${duration(totals[i])} · ${shares[i]}%</span></div>
+      ${[...byChapter].map(([ch, sec]) => `<div class="r-ch" style="display:flex;justify-content:space-between;padding-left:16px;color:#475569"><span>${esc(ch)}</span><span>${duration(sec)}</span></div>`).join('')}
+    </div>`;
+  }).join('');
+
+  $('report').innerHTML = `
+    <div class="bar teal r-head"><img src="icon-192.png" alt=""><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
+    <div class="r-exam"><span>EXAM · ${data.level} · ${esc(data.exam || '—')}${data.examDate ? ' · ' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
+    <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
+    <div class="r-day"><span>${dateText}</span><span>${duration(total)}</span></div>
+    <div class="r-goal"><div><span>Goal ${goalText} · Studied ${duration(total)}</span><b>${done >= 100 ? 'Completed' : 'Not completed'} (${done}%)</b></div><div class="r-bar"><i style="width:${done}%;background:#f59e0b"></i></div></div>
+    <div id="list">${total ? `<div class="r-chart">${pie(totals, colors)}<div class="r-legend">${summary}<div class="r-sum"><span>মোট সময়</span><span>${duration(total)} · 100%</span></div></div></div>` : ''}${cards || 'আজ এখনো কোনো পড়া যোগ হয়নি।'}</div>
+    ${today().length ? `<div class="todo"><b>To-do (${today().filter(t => t.done).length}/${today().length})</b>${today().map(t => `<div>${t.done ? '✅' : '⬜'} ${esc(t.text)}</div>`).join('')}</div>` : ''}
+    <div class="footer">Zix Note • Created by Musfiq<br>Generated: ${now.toLocaleString('en-US')}</div>`;
+}
+
+// সময় ঘড়ি থেকে হিসাব হয়, তাই স্ক্রিন বন্ধ থাকলেও ঠিক থাকবে
+function tick() {
+  const sec = data.running ? Math.floor((Date.now() - data.running.start) / 1000) : 0;
+  $('timer').textContent = [sec / 3600, sec % 3600 / 60, sec % 60].map(v => pad(Math.floor(v))).join(':');
+}
+
+function syncButton() {
+  const on = !!data.running;
+  $('toggle').textContent = on ? '⏹ পড়া শেষ ও সেভ করুন (Stop)' : '▶ পড়া শুরু করুন (Start)';
+  $('toggle').className = 'wide ' + (on ? 'red' : 'green');
+  $('subject').disabled = $('chapter').disabled = on;
+}
+
+$('toggle').onclick = () => {
+  if (data.running) {
+    const end = Date.now(), r = data.running;
+    (data.days[dayKey(new Date(r.start))] ||= []).push({ ...r, end, sec: Math.floor((end - r.start) / 1000) });
+    data.running = null;
+  } else {
+    let subject = $('subject').value.trim();
+    if (!subject) return alert('আগে বিষয়ের নাম লিখুন।');
+    subject = subject[0].toUpperCase() + subject.slice(1);
+    data.running = { subject, chapter: $('chapter').value.trim(), start: Date.now() };
+  }
+  save(); syncButton(); tick(); render();
+};
+
+$('download').onclick = async () => {
+  const btn = $('download'), label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ ছবি তৈরি হচ্ছে...';
+  try {
+    render();
+    const canvas = await html2canvas($('report'), { scale: 2, backgroundColor: '#ffffff' });
+    const url = canvas.toDataURL('image/png');
+    $('preview').src = $('link').href = url;
+    $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+    $('modal').style.display = 'flex';
+  } catch (e) {
+    alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
+};
+
+const refresh = () => { save(); renderTasks(); render(); };
+$('addTask').onclick = () => {
+  const text = $('task').value.trim();
+  if (!text) return;
+  today().push({ text, done: false });
+  $('task').value = '';
+  refresh();
+};
+$('tasks').onclick = e => {
+  const { i, del } = e.target.dataset;
+  if (i !== undefined) today()[i].done = e.target.checked;
+  else if (del !== undefined) today().splice(del, 1);
+  else return;
+  refresh();
+};
+
+$('close').onclick = () => $('modal').style.display = 'none';
+
+$('reset').onclick = () => {
+  if (!confirm('সব পড়াশোনার ডাটা মুছে ফেলবেন?')) return;
+  data.days = {};
+  data.todos = {};
+  data.running = null;
+  save(); syncButton(); tick(); renderTasks(); render();
+};
+
+fields.forEach(f => {
+  $(f).value = data[f];
+  $(f).oninput = () => { data[f] = $(f).value; save(); render(); };
+});
+if (data.running) {
+  $('subject').value = data.running.subject;
+  $('chapter').value = data.running.chapter;
+}
+syncButton(); tick(); renderTasks(); render();
+setInterval(tick, 1000);
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="social.js"></script>
+<style>
+body { background:#0c1a2b; gap:12px; padding:16px 16px 96px; }
+header.top, .page { width:100%; max-width:460px; }
+header.top { color:#fff; font-size:22px; font-weight:800; }
+.page { display:none; flex-direction:column; gap:12px; }
+.page.on { display:flex; }
+.box, #social { background:#15283f; border-radius:20px; padding:16px; }
+.box .row:last-child { margin-bottom:0; }
+input, select { background:#0c1a2b; border-color:#2b4562; padding:13px; border-radius:12px; }
+button, .btn { border-radius:12px; }
+.timer { font-size:54px; margin:18px 0; }
+.wide { margin:0; padding:15px; }
+.gray { float:none; }
+#home .stats { background:#fff; border-radius:20px; }
+#tasks { margin:8px 0 0; }
+#tasks:empty::after { content:"আজকের কোনো কাজ নেই। উপরে লিখে যোগ করুন।"; color:#9fb3c8; font-size:13px; }
+nav { position:fixed; left:0; right:0; bottom:0; display:flex; background:#15283f; border-top:1px solid #2b4562; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:5; }
+nav button { flex:1; background:none; color:#9fb3c8; font-size:11px; padding:6px 0; }
+nav button b { display:block; font-size:20px; }
+nav button.on { color:#fff; background:#0f766e; }
+#modal { z-index:10; }
+</style>
+<script>
+(() => {
+  const old = document.querySelector('.controls');
+  const tabs = [['home','⏱️','টাইমার'], ['todo','✅','কাজ'], ['stat','📊','রিপোর্ট'], ['circle','👥','বন্ধু'], ['me','👤','প্রোফাইল']];
+  const page = {};
+  tabs.forEach(([id]) => {
+    page[id] = document.createElement('section');
+    page[id].id = id;
+    page[id].className = 'page';
+    document.body.insertBefore(page[id], $('modal'));
+  });
+  document.body.insertAdjacentHTML('afterbegin', '<header class="top">Zix Note</header>');
+  const box = (to, ...nodes) => {
+    const d = document.createElement('div');
+    d.className = 'box';
+    d.append(...nodes);
+    page[to].append(d);
+  };
+  const row = id => $(id).closest('.row');
+  const summary = document.createElement('div');
+  page.home.append(summary);
+  box('home', row('subject'), $('timer'), $('toggle'));
+  box('todo', row('task'), $('tasks'));
+  page.stat.append($('download'), $('report'));
+  page.circle.append($('social'));
+  box('me', row('name'), row('level'), row('exam'));
+  page.me.append($('reset'));
+  old.remove();
+
+  // হোম পেজে আজকের হিসাব
+  const update = () => {
+    const stats = $('report').querySelector('.stats');
+    if (stats) summary.replaceChildren(stats.cloneNode(true));
+  };
+  new MutationObserver(update).observe($('report'), { childList: true });
+  update();
+
+  const nav = document.createElement('nav');
+  nav.innerHTML = tabs.map(([id, icon, text]) => `<button data-tab="${id}"><b>${icon}</b>${text}</button>`).join('');
+  document.body.append(nav);
+  const show = id => {
+    tabs.forEach(([t]) => page[t].classList.toggle('on', t === id));
+    nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+    scrollTo(0, 0);
+  };
+  nav.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); };
+  show('home');
+})();
+</script>
+<style>
+body { background:#eef4f9; color:#0f172a; }
+header.top { color:#0f172a; font-size:30px; }
+.box, #social, nav { background:#fff; color:#0f172a; box-shadow:0 3px 12px rgba(15,23,42,.1); }
+#social h3, h3 { color:#0f766e; }
+#social .item { border-color:#e2e8f0; }
+#msgs p { background:#eef4f9; } #msgs p.mine { color:#fff; }
+input, select { background:#f8fafc; color:#0f172a; border-color:#cbd5e1; }
+#tasks { color:#0f172a; }
+.timer { color:#0f766e; }
+nav { border:0; } nav button { color:#64748b; }
+.subject { display:flex; align-items:stretch; background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 3px 10px rgba(15,23,42,.12); }
+.subject button { border-radius:0; }
+.subject .dots { width:56px; color:#fff; font-size:22px; }
+.subject .go { flex:1; display:flex; justify-content:space-between; align-items:center; gap:8px; background:none; color:#0f172a; font-size:17px; font-weight:500; padding:22px 16px; text-align:left; }
+.subject .go b { font-size:14px; white-space:nowrap; }
+.subject.live { outline:3px solid #0f766e; }
+#add { position:fixed; right:18px; bottom:96px; width:58px; height:58px; border-radius:18px; background:#0f766e; color:#fff; font-size:30px; padding:0; z-index:4; display:none; }
+#home.on ~ #add { display:block; }
+#menu { position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px; z-index:8; }
+#menu[hidden] { display:none; }
+#menu > div { width:100%; max-width:460px; background:#fff; border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:10px; text-align:center; }
+#chapList { display:flex; flex-direction:column; gap:6px; max-height:35vh; overflow-y:auto; }
+.chapRow { display:flex; gap:6px; } .chapRow button:first-child { flex:1; text-align:left; }
+#cards { display:flex; flex-direction:column; gap:14px; padding-bottom:70px; }
+</style>
+<script>
+(() => {
+  const home = $('home'), toggle = $('toggle');
+  const colors = ['#dc2626', '#d97706', '#0891b2', '#2563eb', '#9333ea', '#4f46e5', '#0f766e', '#db2777'];
+  data.subjects ||= [];
+  data.chapters ||= {};
+  data.chapterList ||= {};
+  home.insertAdjacentHTML('beforeend', '<div id="cards"></div>');
+  $('modal').insertAdjacentHTML('beforebegin', '<button id="add" aria-label="বিষয় যোগ করুন">+</button>');
+  $('subject').hidden = true;
+  $('chapter').closest('.row').style.display = 'none';
+
+  function draw() {
+    const list = data.days[dayKey(new Date())] || [];
+    const names = [...new Set([...data.subjects, ...list.map(s => s.subject)])];
+    const running = data.running && data.running.subject;
+    toggle.hidden = !running;
+    $('cards').innerHTML = names.map((n, i) => {
+      const c = colors[i % colors.length];
+      const sec = list.filter(s => s.subject === n).reduce((a, s) => a + s.sec, 0);
+      return `<div class="subject ${n === running ? 'live' : ''}">
+        <button class="dots" style="background:${c}" data-del="${esc(n)}" aria-label="অপশন">⋯</button>
+        <button class="go" data-go="${esc(n)}"><span>${n === running ? '⏹' : '▶'} ${esc(n)}${data.chapters[n] ? `<small style="display:block;color:#64748b">📖 ${esc(data.chapters[n])}</small>` : ''}</span><b style="color:${c}">${duration(sec)}</b></button></div>`;
+    }).join('') || '<p>নিচের + চেপে প্রথম বিষয় যোগ করুন।</p>';
+  }
+
+  $('modal').insertAdjacentHTML('beforebegin', `<div id="menu" hidden><div>
+    <b id="menuName"></b>
+    <div id="chapList"></div>
+    <button id="chap" class="orange">📖 নতুন অধ্যায় যোগ করুন</button>
+    <button id="edit" class="green">✏️ নাম এডিট করুন</button>
+    <button id="remove" class="red">🗑️ ডিলিট করুন</button>
+    <button id="cancel" class="gray">বাতিল</button></div></div>`);
+  let picked = '';
+  const chaptersOf = n => [...new Set([...(data.chapterList[n] || []), data.chapters[n]].filter(Boolean))];
+  const listChapters = () => {
+    $('chapList').innerHTML = chaptersOf(picked).map(c => `<div class="chapRow">
+      <button data-use="${esc(c)}" class="${data.chapters[picked] === c ? 'green' : ''}">${data.chapters[picked] === c ? '✓ ' : ''}${esc(c)}</button>
+      <button data-drop="${esc(c)}" aria-label="অধ্যায় মুছুন">✕</button></div>`).join('');
+  };
+  const openMenu = name => { picked = name; $('menuName').textContent = name; listChapters(); $('menu').hidden = false; };
+  $('chapList').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const { use, drop } = b.dataset;
+    if (use) { data.chapters[picked] = use; done(); return; }
+    if (!confirm(`"${drop}" অধ্যায়টি তালিকা থেকে সরাবেন?`)) return;
+    data.chapterList[picked] = chaptersOf(picked).filter(c => c !== drop);
+    if (data.chapters[picked] === drop) delete data.chapters[picked];
+    save(); draw(); listChapters();
+  };
+  const done = () => { $('menu').hidden = true; save(); render(); draw(); };
+  const sessions = () => Object.values(data.days).flat();
+  $('cancel').onclick = () => $('menu').hidden = true;
+  $('menu').onclick = e => { if (e.target === $('menu')) $('menu').hidden = true; };
+
+  $('chap').onclick = () => {
+    const n = (prompt(`"${picked}" বিষয়ের নতুন অধ্যায়:`) || '').trim().slice(0, 60);
+    if (!n) return;
+    data.chapterList[picked] = [...new Set([...chaptersOf(picked), n])];
+    data.chapters[picked] = n;
+    save(); draw(); listChapters();
+  };
+
+  $('edit').onclick = () => {
+    let n = (prompt('নতুন নাম:', picked) || '').trim().slice(0, 40);
+    if (!n) return;
+    n = n[0].toUpperCase() + n.slice(1);
+    data.subjects = [...new Set([...data.subjects, picked].map(x => x === picked ? n : x))];
+    sessions().forEach(x => { if (x.subject === picked) x.subject = n; });
+    if (data.running?.subject === picked) data.running.subject = $('subject').value = n;
+    if (n !== picked && data.chapters[picked]) data.chapters[n] = data.chapters[picked];
+    if (n !== picked) delete data.chapters[picked];
+    if (n !== picked && data.chapterList[picked]) { data.chapterList[n] = data.chapterList[picked]; delete data.chapterList[picked]; }
+    done();
+  };
+
+  $('remove').onclick = () => {
+    if (data.running?.subject === picked) return alert('আগে টাইমার বন্ধ করুন।');
+    if (!confirm(`"${picked}" এবং এর আজকের পড়ার সময় মুছে যাবে। ডিলিট করবেন?`)) return;
+    const k = dayKey(new Date());
+    data.subjects = data.subjects.filter(x => x !== picked);
+    delete data.chapters[picked];
+    delete data.chapterList[picked];
+    if (data.days[k]) data.days[k] = data.days[k].filter(x => x.subject !== picked);
+    done();
+  };
+
+  $('cards').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const { go, del } = b.dataset;
+    if (del) {
+      openMenu(del);
+    } else if (data.running) {
+      if (data.running.subject !== go) return alert('আগে চলমান টাইমার বন্ধ করুন।');
+      toggle.click();
+      $('chapter').value = '';
+    } else {
+      if (!data.subjects.includes(go)) data.subjects.push(go);
+      $('subject').value = go;
+      $('chapter').value = data.chapters[go] || '';
+      toggle.click();
+      scrollTo(0, 0);
+    }
+    draw();
+  };
+
+  $('add').onclick = () => {
+    let n = (prompt('বিষয়ের নাম:') || '').trim().slice(0, 40);
+    if (!n) return;
+    n = n[0].toUpperCase() + n.slice(1);
+    if (!data.subjects.includes(n)) data.subjects.push(n);
+    save(); draw();
+  };
+
+  new MutationObserver(draw).observe($('report'), { childList: true });
+  draw();
+})();
+</script>
+<style>
+#me .box { padding:18px; }
+.p-head { display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#4338ca,#0f766e); color:#fff; border-radius:20px; padding:20px; }
+.p-av { flex:none; width:64px; height:64px; border-radius:50%; background:#fff; color:#4338ca; font-size:28px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.p-head > div:last-child { min-width:0; overflow-wrap:anywhere; }
+.p-head b { display:block; font-size:21px; }
+.p-head span { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; background:rgba(255,255,255,.2); padding:4px 12px; border-radius:20px; }
+.p-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.p-stats div { background:#fff; border-radius:16px; padding:14px 6px; text-align:center; font-size:12px; color:#64748b; box-shadow:0 3px 12px rgba(15,23,42,.08); }
+.p-stats b { display:block; font-size:18px; color:#0f172a; margin-bottom:4px; }
+#me .box h4 { font-size:15px; margin-bottom:12px; color:#0f766e; }
+#me label { display:block; font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px; }
+#me label input, #me label select { display:block; width:100%; margin-top:6px; font-size:15px; }
+#me label:last-child { margin-bottom:0; }
+#me #reset { width:100%; background:#fff; color:#dc2626; border:1px solid #fecaca; padding:14px; font-size:14px; }
+.p-note { text-align:center; font-size:12px; color:#94a3b8; }
+.p-head .p-av { position:relative; padding:0; cursor:pointer; }
+.p-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.p-av em { position:absolute; right:-2px; bottom:-2px; width:24px; height:24px; border-radius:50%; background:#f59e0b; font-size:12px; font-style:normal; display:flex; align-items:center; justify-content:center; }
+.p-head .p-del { display:block; margin-top:8px; padding:0; background:none; color:#fff; font-size:12px; text-decoration:underline; }
+.p-seg { display:flex; background:#e2e8f0; border-radius:14px; padding:4px; }
+.p-seg button { flex:1; background:none; color:#64748b; padding:11px; }
+.p-seg button.on { background:#fff; color:#0f172a; box-shadow:0 2px 6px rgba(15,23,42,.12); }
+.p-pane { display:flex; flex-direction:column; gap:12px; } .p-pane[hidden] { display:none; }
+#me .box h4 { font-size:13px; color:#64748b; border-bottom:1px solid #e2e8f0; padding-bottom:10px; }
+.p-item { display:flex; align-items:center; gap:12px; width:100%; background:none; color:inherit; text-align:left; padding:13px 0; border-radius:0; border-bottom:1px solid #f1f5f9; }
+.p-item:last-child { border-bottom:0; padding-bottom:0; }
+.p-item svg { flex:none; width:38px; height:38px; padding:9px; border-radius:11px; background:#eef2ff; stroke:#4338ca; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.p-item span { flex:1; font-size:15px; } .p-item small { display:block; font-weight:400; font-size:12px; color:#94a3b8; margin-top:2px; }
+.p-item i { flex:none; width:44px; height:26px; border-radius:20px; background:#cbd5e1; position:relative; }
+.p-item i::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .2s; }
+.p-item[aria-checked=true] i { background:#4338ca; } .p-item[aria-checked=true] i::after { left:21px; }
+body.dark { background:#0b1220; color:#e2e8f0; }
+body.dark header.top, body.dark .p-stats b, body.dark #tasks, body.dark .subject .go { color:#f1f5f9; }
+body.dark .box, body.dark #social, body.dark nav, body.dark .p-stats div, body.dark .subject, body.dark #home .stats, body.dark #menu > div { background:#162235; color:#f1f5f9; }
+body.dark #home .stats div { background:#1e2d44; border-color:#2b4562; } body.dark #home .stats b { color:#f1f5f9; }
+body.dark input, body.dark select, body.dark #msgs p:not(.mine) { background:#0f1a2b; color:#f1f5f9; border-color:#2b4562; }
+body.dark .p-seg { background:#162235; } body.dark .p-seg button.on { background:#2b4562; color:#fff; }
+body.dark #me .box h4, body.dark .p-item, body.dark #social .item { border-color:#2b4562; }
+body.dark #me #reset { background:transparent; border-color:#7f1d1d; color:#f87171; }
+body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme:light; }
+</style>
+<script>
+(() => {
+  const me = $('me'), reset = $('reset');
+  const card = (title, list) => {
+    const d = document.createElement('div');
+    d.className = 'box';
+    d.innerHTML = `<h4>${title}</h4>`;
+    list.forEach(([id, text]) => {
+      const l = document.createElement('label');
+      l.append(text, $(id));
+      d.append(l);
+    });
+    return d;
+  };
+  const head = document.createElement('div'), stats = document.createElement('div');
+  head.className = 'p-head';
+  stats.className = 'p-stats';
+  const info = card('ব্যক্তিগত তথ্য', [['name', 'নাম'], ['level', 'লেভেল']]);
+  const goal = card('লক্ষ্য ও পরীক্ষা', [['goal', 'দৈনিক লক্ষ্য (ঘণ্টা)'], ['exam', 'পরীক্ষার নাম'], ['examDate', 'পরীক্ষার তারিখ']]);
+  const note = document.createElement('p');
+  note.className = 'p-note';
+  note.textContent = 'Zix Note • Created by Musfiq';
+  const icon = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
+  const item = (id, path, title, sub, extra = '') =>
+    `<button class="p-item" id="${id}">${icon(path)}<span>${title}<small>${sub}</small></span>${extra}</button>`;
+  const seg = document.createElement('div');
+  seg.className = 'p-seg';
+  seg.innerHTML = '<button class="on" data-p="0">প্রোফাইল</button><button data-p="1">সেটিংস</button>';
+  const prof = document.createElement('div'), sets = document.createElement('div');
+  prof.className = sets.className = 'p-pane';
+  sets.hidden = true;
+  sets.innerHTML = `<div class="box"><h4>অ্যাপের চেহারা</h4>
+    ${item('sDark', '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>', 'ডার্ক মোড', 'রাতে পড়ার জন্য চোখে আরাম', '<i></i>')}</div>
+    <div class="box"><h4>ডাটা</h4>
+    ${item('sSave', '<path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/>', 'ব্যাকআপ নিন', 'পড়ার ডাটা ফাইলে সেভ করুন')}
+    ${item('sLoad', '<path d="M12 15V3M7 8l5-5 5 5M4 21h16"/>', 'ব্যাকআপ ফিরিয়ে আনুন', 'আগের ফাইল থেকে ডাটা আনুন')}</div>
+    <div class="box"><h4>অন্যান্য</h4>
+    ${item('sShare', '<path d="M4 12v8h16v-8M12 15V3M8 7l4-4 4 4"/>', 'অ্যাপ শেয়ার করুন', 'বন্ধুদের লিংক পাঠান')}</div>
+    <input type="file" id="sFile" accept=".json" hidden>`;
+  prof.append(stats, info, goal);
+  sets.append(reset);
+  me.replaceChildren(head, seg, prof, sets, note);
+  seg.onclick = e => {
+    const p = e.target.dataset.p;
+    if (!p) return;
+    [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.p === p));
+    prof.hidden = p !== '0';
+    sets.hidden = p !== '1';
+  };
+
+  const theme = () => {
+    document.body.classList.toggle('dark', !!data.dark);
+    $('sDark').setAttribute('role', 'switch');
+    $('sDark').setAttribute('aria-checked', !!data.dark);
+  };
+  theme();
+  $('sDark').onclick = () => { data.dark = !data.dark; save(); theme(); };
+  $('sSave').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = `zix-note-backup-${dayKey(new Date())}.json`;
+    a.click();
+  };
+  $('sLoad').onclick = () => $('sFile').click();
+  $('sFile').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      if (!d || !d.days || !Object.values(d.days).every(Array.isArray)) throw 0;
+      if (!['SSC', 'HSC', 'Admission'].includes(d.level)) d.level = 'HSC';
+      if (!confirm('এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?')) return;
+      localStorage.setItem(KEY, JSON.stringify(d));
+      location.reload();
+    } catch (err) {
+      alert('ফাইলটি Zix Note-এর ব্যাকআপ নয়।');
+    }
+  };
+  $('sShare').onclick = async () => {
+    const url = location.href.split(/[?#]/)[0];
+    try {
+      if (navigator.share) await navigator.share({ title: 'Zix Note', url });
+      else { await navigator.clipboard.writeText(url); alert('লিংক কপি হয়েছে।'); }
+    } catch (err) {}
+  };
+
+  me.insertAdjacentHTML('beforeend', '<input type="file" id="pFile" accept="image/*" hidden>');
+  const PHOTO = 'zixNotePhoto';
+  head.onclick = e => {
+    if (e.target.closest('.p-av')) $('pFile').click();
+    else if (e.target.closest('.p-del') && confirm('প্রোফাইল ছবি সরাবেন?')) { localStorage.removeItem(PHOTO); draw(); }
+  };
+  $('pFile').onchange = e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      const side = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+      URL.revokeObjectURL(url);
+      try { localStorage.setItem(PHOTO, c.toDataURL('image/jpeg', 0.85)); } catch (err) { alert('ছবি সেভ করা যায়নি।'); }
+      draw();
+    };
+    img.onerror = () => alert('এই ছবিটা খোলা যায়নি। অন্য ছবি দিন।');
+    img.src = url;
+  };
+  const draw = () => {
+    const photo = localStorage.getItem(PHOTO);
+    const name = (data.name || '').trim();
+    head.innerHTML = `<button class="p-av" aria-label="প্রোফাইল ছবি যোগ করুন">${photo ? `<img src="${esc(photo)}" alt="">` : esc([...name][0]?.toUpperCase() || '👤')}<em>📷</em></button><div><b>${esc(name || 'আপনার নাম দিন')}</b><span>${esc(data.level)} শিক্ষার্থী</span>${photo ? '<button class="p-del">ছবি সরান</button>' : ''}</div>`;
+    const days = Object.values(data.days).filter(l => l.length);
+    const total = days.flat().reduce((a, s) => a + s.sec, 0);
+    const left = data.examDate
+      ? Math.round((new Date(data.examDate + 'T00:00') - new Date(dayKey(new Date()) + 'T00:00')) / 86400000)
+      : null;
+    stats.innerHTML = `<div><b>${duration(total)}</b>মোট পড়া</div><div><b>${days.length}</b>পড়ার দিন</div><div><b>${left === null || left < 0 ? '—' : left}</b>দিন বাকি</div>`;
+  };
+  new MutationObserver(draw).observe($('report'), { childList: true });
+  draw();
+})();
+</script>
+<style>
+body { --ac:#0f766e; }
+body nav button.on, body #add, .p-item[aria-checked=true] i, body.dark .p-item[aria-checked=true] i { background:var(--ac); }
+body .timer, body #social h3, body h3 { color:var(--ac); }
+body .subject.live { outline-color:var(--ac); }
+body .p-head { background:linear-gradient(135deg,#4338ca,var(--ac)); }
+.p-item span { font-weight:600; }
+.p-item select { flex:none; width:auto; padding:8px; font-size:13px; }
+div.p-item { flex-wrap:wrap; }
+.p-dots { display:flex; gap:12px; width:100%; padding-left:50px; }
+.p-dots button { width:30px; height:30px; padding:0; border-radius:50%; }
+.p-bg { display:flex; gap:8px; width:100%; padding-left:50px; }
+.p-bg button { padding:9px 12px; font-size:13px; background:#eef2ff; color:#3730a3; }
+.p-bg [hidden] { display:none; }
+body.photo { background:transparent; }
+body.photo::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(15,23,42,.3),rgba(15,23,42,.3)), var(--photo) center/cover; }
+body.photo header.top, body.dark.photo header.top { color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.7); }
+body.photo #cards > p, body.photo .p-note { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
+.p-dots button.on { outline:3px solid #94a3b8; outline-offset:2px; }
+body[data-ts=big] #timer { font-size:68px; font-weight:300; }
+body[data-ts=card] #timer { background:var(--ac); color:#fff; border-radius:20px; padding:18px 0; font-size:48px; }
+body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:10px solid var(--ac); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:38px; }
+#focus { position:fixed; inset:0; z-index:9; background:#050a12; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; text-align:center; }
+#focus[hidden] { display:none; }
+#focus b { font-size:64px; font-variant-numeric:tabular-nums; }
+#focus button { width:100%; max-width:280px; background:var(--ac); color:#fff; }
+#focus button.back { background:none; color:#94a3b8; }
+</style>
+<script>
+(() => {
+  const toggle = $('toggle');
+  const colors = ['#0f766e', '#4338ca', '#2563eb', '#be185d', '#c2410c', '#475569'];
+  const item = (path, color, title, sub) =>
+    `<svg viewBox="0 0 24 24" style="stroke:${color}">${path}</svg><span>${title}<small>${sub}</small></span>`;
+  const sw = (key, path, color, title, sub) =>
+    `<button class="p-item" role="switch" data-sw="${key}">${item(path, color, title, sub)}<i></i></button>`;
+  const pick = (key, path, color, title, sub, options) =>
+    `<div class="p-item">${item(path, color, title, sub)}<select data-pick="${key}" aria-label="${title}">${options.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>`;
+
+  const look = $('sDark').closest('.box');
+  look.insertAdjacentHTML('beforeend',
+    `<div class="p-item">${item('<circle cx="12" cy="12" r="9"/><path d="M8 9h.01M12 7h.01M16 9h.01"/>', '#db2777', 'কাস্টমাইজ থিম', 'রং বাছুন বা নিজের ছবি দিন')}<div class="p-dots">${colors.map((c, i) => `<button data-color="${i}" style="background:${c}" aria-label="রং ${i + 1}"></button>`).join('')}</div><div class="p-bg"><button id="bgAdd">🖼️ নিজের ছবি দিন</button><button id="bgDel" hidden>ছবি সরান</button></div><input type="file" id="bgFile" accept="image/*" hidden></div>` +
+    pick('style', '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 12h8"/>', '#e11d48', 'টাইমার স্টাইল', 'ঘড়ির চেহারা', [['', 'সাধারণ'], ['big', 'বড়'], ['card', 'রঙিন কার্ড'], ['ring', 'গোল রিং']]));
+
+  look.insertAdjacentHTML('afterend', `<div class="box"><h4>পড়াশোনা</h4>
+    ${pick('max', '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', '#2563eb', 'টাইমারের সর্বোচ্চ সময়', 'সময় শেষে নিজে থেমে যাবে', [[0, 'সীমা নেই'], [1, '১ ঘণ্টা'], [2, '২ ঘণ্টা'], [3, '৩ ঘণ্টা'], [6, '৬ ঘণ্টা']])}
+    ${pick('roll', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>', '#92400e', 'নতুন দিন শুরু', 'রাত জেগে পড়লে কাজে লাগবে', [[0, 'রাত ১২টা'], [1, 'রাত ১টা'], [2, 'রাত ২টা'], [3, 'রাত ৩টা'], [4, 'ভোর ৪টা']])}
+    ${sw('sound', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', '#16a34a', 'সাউন্ড', 'টাইমার শুরু ও শেষে শব্দ')}
+    ${sw('awake', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.500 17.500 5 19"/>', '#d97706', 'স্ক্রিন জাগিয়ে রাখুন', 'টাইমার চললে, ব্যাটারি বেশি খরচ হবে')}
+    ${sw('secs', '<path d="M6 8v8M5 9l1-1M14 8a3 3 0 0 0-3 3v2a3 3 0 0 0 6 0v-2a3 3 0 0 0-3-3z"/>', '#64748b', 'সেকেন্ড দেখান', 'পড়ার হিসাবে সেকেন্ডসহ')}
+    ${sw('focus', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>', '#7c3aed', 'গভীর পড়ার মোড', 'টাইমার চালু হলে শুধু ঘড়ি দেখাবে')}</div>`);
+
+  document.body.insertAdjacentHTML('beforeend', '<div id="focus" hidden><span id="fSub"></span><b id="fTime"></b><button id="fStop">⏹ পড়া শেষ করুন</button><button class="back" id="fBack">অ্যাপে ফিরে যান</button></div>');
+
+  const on = key => key === 'secs' ? !data.hideSecs : !!data[key];
+  const apply = () => {
+    document.body.style.setProperty('--ac', colors[data.color] || colors[0]);
+    document.body.dataset.ts = data.style || '';
+    document.querySelectorAll('[data-sw]').forEach(b => b.setAttribute('aria-checked', on(b.dataset.sw)));
+    document.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', +b.dataset.color === (data.color || 0)));
+    document.querySelectorAll('[data-pick]').forEach(s => s.value = data[s.dataset.pick] || (s.dataset.pick === 'style' ? '' : 0));
+  };
+
+  const BG = 'zixNoteBg';
+  const background = () => {
+    const url = localStorage.getItem(BG);
+    document.body.classList.toggle('photo', !!url);
+    if (url) document.body.style.setProperty('--photo', `url("${url}")`);
+    else document.body.style.removeProperty('--photo');
+    $('bgDel').hidden = !url;
+  };
+  background();
+  $('bgAdd').onclick = () => $('bgFile').click();
+  $('bgDel').onclick = () => { localStorage.removeItem(BG); background(); };
+  $('bgFile').onchange = e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const img = new Image(), src = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src);
+      try { localStorage.setItem(BG, c.toDataURL('image/jpeg', 0.75)); } catch (err) { alert('ছবিটা অনেক বড়, অন্য ছবি দিন।'); }
+      background();
+    };
+    img.onerror = () => alert('এই ছবিটা খোলা যায়নি। অন্য ছবি দিন।');
+    img.src = src;
+  };
+
+  let audio;
+  const beep = times => {
+    if (!data.sound) return;
+    try {
+      audio ||= new AudioContext();
+      audio.resume();
+      for (let i = 0; i < times; i++) {
+        const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .3;
+        o.frequency.value = 880;
+        g.gain.setValueAtTime(.2, t);
+        g.gain.exponentialRampToValueAtTime(.001, t + .25);
+        o.connect(g).connect(audio.destination);
+        o.start(t); o.stop(t + .25);
+      }
+    } catch (e) {}
+  };
+
+  let lock = null, asking = false;
+  const wake = async () => {
+    const need = data.awake && data.running && document.visibilityState === 'visible';
+    if (need && !lock && !asking && navigator.wakeLock) {
+      asking = true;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        lock.onrelease = () => lock = null;
+      } catch (e) {}
+      asking = false;
+    } else if (!need && lock) lock.release();
+  };
+
+  const watch = () => {
+    const r = data.running, max = (Number(data.max) || 0) * 3600;
+    if (r && max && Date.now() - r.start >= max * 1000) {
+      (data.days[dayKey(new Date(r.start))] ||= []).push({ ...r, end: r.start + max * 1000, sec: max });
+      data.running = null;
+      $('chapter').value = '';
+      beep(3);
+      save(); syncButton(); tick(); render();
+    }
+    if (!data.running) $('focus').hidden = true;
+    else {
+      $('fSub').textContent = data.running.subject;
+      $('fTime').textContent = $('timer').textContent;
+    }
+    wake();
+  };
+
+  toggle.addEventListener('click', () => {
+    beep(data.running ? 1 : 2);
+    if (data.running && data.focus) $('focus').hidden = false;
+    watch();
+  });
+  $('fStop').onclick = () => { toggle.click(); $('chapter').value = ''; };
+  $('fBack').onclick = () => $('focus').hidden = true;
+
+  look.parentNode.addEventListener('click', e => {
+    const key = e.target.closest('[data-sw]')?.dataset.sw, color = e.target.dataset.color;
+    if (key === 'secs') data.hideSecs = !data.hideSecs;
+    else if (key) data[key] = !data[key];
+    else if (color !== undefined) data.color = +color;
+    else return;
+    save(); apply(); render(); watch();
+  });
+  look.parentNode.addEventListener('change', e => {
+    const key = e.target.dataset.pick;
+    if (!key) return;
+    data[key] = key === 'style' ? e.target.value : +e.target.value;
+    save(); apply(); render(); watch();
+  });
+
+  // নতুন দিন দেরিতে শুরু হলেও সাপ্তাহিক হিসাব যেন শনিবার থেকেই থাকে
+  if (typeof weekStart === 'function') weekStart = () => {
+    const d = new Date(Date.now() - (data.roll || 0) * 3600000);
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - (d.getDay() + 1) % 7);
+    return d;
+  };
+
+  apply(); render(); watch();
+  setInterval(watch, 500);
+})();
+</script>
+<style>
+.t-top { background:linear-gradient(135deg,#4338ca,var(--ac)); color:#fff; border-radius:20px; padding:18px; }
+.t-top b { display:block; font-size:20px; } .t-top small { font-size:13px; opacity:.85; }
+.t-bar { height:8px; border-radius:8px; background:rgba(255,255,255,.3); margin-top:12px; overflow:hidden; }
+.t-bar i { display:block; height:100%; background:#fff; transition:width .3s; }
+.t-chips { display:flex; gap:8px; margin-top:10px; }
+.t-chips button { flex:1; padding:9px 4px; font-size:13px; background:transparent; color:#64748b; border:1px solid #cbd5e1; }
+.t-chips button.on { background:var(--ac); border-color:var(--ac); color:#fff; }
+#todo #tasks li { border-left:4px solid #94a3b8; background:rgba(148,163,184,.12); border-radius:12px; padding:10px; margin-top:8px; gap:10px; }
+#todo #tasks li[data-pri="2"] { border-color:#dc2626; } #todo #tasks li[data-pri="1"] { border-color:#d97706; }
+#todo #tasks input { width:22px; height:22px; accent-color:var(--ac); }
+#todo #tasks li.done span { text-decoration:line-through; opacity:.55; }
+#todo #tasks button { padding:6px 10px; background:transparent; color:#64748b; }
+#todo #tasks:empty::after { content:none; }
+.t-empty { color:#94a3b8; font-size:13px; text-align:center; padding:14px 0 2px; }
+#todo .t-act { width:100%; background:none; color:var(--ac); border:1px dashed #94a3b8; padding:12px; }
+#todo .t-act[hidden] { display:none; }
+</style>
+<script>
+(() => {
+  const page = $('todo'), box = page.querySelector('.box'), list = $('tasks'), input = $('task');
+  let pri = 1, filter = 'all';
+  const chips = (name, options, active) =>
+    `<div class="t-chips" data-group="${name}">${options.map(([v, t]) => `<button data-v="${v}" class="${v === active ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+
+  page.insertAdjacentHTML('afterbegin', '<div class="t-top"><b id="tTitle"></b><small id="tSub"></small><div class="t-bar"><i id="tFill"></i></div></div>');
+  list.insertAdjacentHTML('beforebegin',
+    chips('pri', [['2', '🔴 জরুরি'], ['1', '🟠 সাধারণ'], ['0', '⚪ পরে']], '1') +
+    chips('filter', [['all', 'সব'], ['open', 'বাকি'], ['done', 'শেষ']], 'all'));
+  list.insertAdjacentHTML('afterend', '<p class="t-empty" id="tEmpty"></p>');
+  box.insertAdjacentHTML('afterend', '<button class="t-act" id="tCarry" hidden></button><button class="t-act" id="tClear" hidden>শেষ হওয়া কাজ মুছুন</button>');
+
+  const level = t => t.pri ?? 1;
+  // আজকের আগে সবচেয়ে কাছের যে দিনে কাজ বাকি আছে
+  const oldDay = () => {
+    const now = dayKey(new Date());
+    return Object.keys(data.todos).filter(k => k < now && data.todos[k].some(t => !t.done)).sort().pop();
+  };
+
+  renderTasks = () => {
+    const all = today(), done = all.filter(t => t.done).length;
+    const shown = all.map((t, i) => [t, i])
+      .filter(([t]) => filter === 'all' || (filter === 'done') === !!t.done)
+      .sort(([a], [b]) => !!a.done - !!b.done || level(b) - level(a));
+    list.innerHTML = shown.map(([t, i]) => `<li class="${t.done ? 'done' : ''}" data-pri="${level(t)}">
+      <input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''} aria-label="শেষ হয়েছে"><span>${esc(t.text)}</span>
+      <button data-edit="${i}" aria-label="এডিট">✏️</button><button data-del="${i}" aria-label="মুছুন">✕</button></li>`).join('');
+    $('tTitle').textContent = all.length ? `${all.length}টির মধ্যে ${done}টি কাজ শেষ` : 'আজকের পরিকল্পনা';
+    $('tSub').textContent = !all.length ? 'প্রথম কাজটি যোগ করুন' : done === all.length ? 'দারুণ! আজকের সব কাজ শেষ 🎉' : `আর ${all.length - done}টি বাকি`;
+    $('tFill').style.width = (all.length ? done * 100 / all.length : 0) + '%';
+    $('tEmpty').textContent = shown.length ? '' : 'এখানে কোনো কাজ নেই।';
+    const old = oldDay();
+    $('tCarry').hidden = !old;
+    if (old) $('tCarry').textContent = `↪ আগের বাকি ${data.todos[old].filter(t => !t.done).length}টি কাজ আজ আনুন`;
+    $('tClear').hidden = !done;
+  };
+
+  const add = () => {
+    const text = input.value.trim();
+    if (!text) return;
+    today().push({ text, done: false, pri });
+    input.value = '';
+    refresh();
+  };
+  $('addTask').onclick = add;
+  input.onkeydown = e => { if (e.key === 'Enter') add(); };
+
+  box.addEventListener('click', e => {
+    const group = e.target.closest('[data-group]');
+    if (group && e.target.dataset.v !== undefined) {
+      if (group.dataset.group === 'pri') pri = +e.target.dataset.v;
+      else filter = e.target.dataset.v;
+      group.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target));
+      renderTasks();
+    }
+    const i = e.target.dataset.edit;
+    if (i !== undefined) {
+      const text = (prompt('কাজটি ঠিক করুন:', today()[i].text) || '').trim();
+      if (text) { today()[i].text = text; refresh(); }
+    }
+  });
+  $('tCarry').onclick = () => {
+    const old = oldDay();
+    if (!old) return;
+    today().push(...data.todos[old].filter(t => !t.done));
+    data.todos[old] = data.todos[old].filter(t => t.done);
+    refresh();
+  };
+  $('tClear').onclick = () => {
+    if (!confirm('শেষ হওয়া কাজগুলো মুছবেন?')) return;
+    data.todos[dayKey(new Date())] = today().filter(t => !t.done);
+    refresh();
+  };
+  renderTasks();
+})();
+</script>
+<style>
+#dayCard h4 { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:17px; }
+#dayCard h4 button { padding:8px 16px; background:rgba(148,163,184,.15); color:inherit; font-size:18px; }
+#dayCard button:disabled { opacity:.3; }
+#dayCard svg { display:block; width:230px; max-width:100%; margin:0 auto; }
+#dayCard svg text { fill:currentColor; text-anchor:middle; }
+.d-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid rgba(148,163,184,.25); font-size:14px; }
+.d-row i { flex:none; width:12px; height:12px; border-radius:4px; }
+.d-row span { flex:1; overflow-wrap:anywhere; } .d-row small { color:#94a3b8; }
+.d-row button { padding:4px 10px; background:transparent; color:#dc2626; }
+.d-btns { display:flex; gap:8px; margin-top:14px; }
+.d-btns button { flex:1; background:var(--ac); color:#fff; }
+#dayEdit[hidden] { display:none; }
+</style>
+<script>
+(() => {
+  $('todo').insertAdjacentHTML('beforeend', `<div class="box" id="dayCard">
+    <h4><button id="dPrev" aria-label="আগের দিন">‹</button><span id="dTitle"></span><button id="dNext" aria-label="পরের দিন">›</button></h4>
+    <div id="dChart"></div><div id="dList"></div>
+    <div class="d-btns"><button id="dPen">✏️ এডিট</button><button id="dShare">📤 শেয়ার</button></div>
+    <div id="dayEdit" hidden><div id="dSessions"></div><div class="d-btns"><button id="dAdd">+ সময় যোগ করুন</button></div></div></div>`);
+  const colors = ['#7c3aed', '#0891b2', '#ea580c', '#16a34a', '#db2777', '#2563eb', '#ca8a04', '#dc2626'];
+  let back = 0;
+  const date = () => { const d = new Date(Date.now() - (data.roll || 0) * 3600000); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - back); return d; };
+  const key = () => { const d = date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const label = () => back === 0 ? 'আজ' : back === 1 ? 'গতকাল' : date().toLocaleDateString('bn-BD', { day: 'numeric', month: 'long' });
+  const totals = () => {
+    const m = new Map();
+    (data.days[key()] || []).forEach(s => m.set(s.subject, (m.get(s.subject) || 0) + s.sec));
+    return [...m].sort((a, b) => b[1] - a[1]);
+  };
+
+  const draw = () => {
+    const items = totals(), total = items.reduce((a, [, s]) => a + s, 0);
+    let from = 0;
+    const arcs = items.map(([, sec], i) => {
+      const part = sec * 100 / total;
+      const arc = `<circle cx="60" cy="60" r="48" fill="none" stroke="${colors[i % colors.length]}" stroke-width="18" pathLength="100" stroke-dasharray="${part} ${100 - part}" stroke-dashoffset="${-from}" transform="rotate(-90 60 60)"/>`;
+      from += part;
+      return arc;
+    }).join('');
+    $('dTitle').textContent = label();
+    $('dNext').disabled = back === 0;
+    $('dShare').disabled = !total;
+    $('dChart').innerHTML = `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(148,163,184,.25)" stroke-width="18"/>${arcs}
+      <text x="60" y="60" font-size="14" font-weight="800">${total ? duration(total) : '০'}</text><text x="60" y="73" font-size="8">মোট পড়া</text></svg>`;
+    $('dList').innerHTML = items.map(([name, sec], i) =>
+      `<div class="d-row"><i style="background:${colors[i % colors.length]}"></i><span>${esc(name)}</span><b>${duration(sec)}</b><small>${Math.round(sec * 100 / total)}%</small></div>`).join('')
+      || '<p class="t-empty">এই দিনে কোনো পড়া নেই।</p>';
+    $('dSessions').innerHTML = (data.days[key()] || []).map((s, i) =>
+      `<div class="d-row"><span>${esc(s.subject)}<br><small>${clock(s.start)} - ${clock(s.end)}</small></span><b>${duration(s.sec)}</b><button data-rm="${i}" aria-label="মুছুন">✕</button></div>`).join('');
+  };
+
+  $('dPrev').onclick = () => { back++; draw(); };
+  $('dNext').onclick = () => { if (back) back--; draw(); };
+  $('dPen').onclick = () => $('dayEdit').hidden = !$('dayEdit').hidden;
+  $('dSessions').onclick = e => {
+    const i = e.target.dataset.rm;
+    if (i === undefined || !confirm('এই পড়ার সময়টি মুছবেন?')) return;
+    data.days[key()].splice(i, 1);
+    save(); render(); draw();
+  };
+  $('dAdd').onclick = () => {
+    let subject = (prompt('বিষয়ের নাম:') || '').trim().slice(0, 40);
+    if (!subject) return;
+    subject = subject[0].toUpperCase() + subject.slice(1);
+    const min = Math.round(Number(prompt('কত মিনিট পড়েছেন?')));
+    if (!(min > 0 && min <= 1440)) return alert('১ থেকে ১৪৪০-এর মধ্যে ইংরেজি সংখ্যা দিন।');
+    const end = back ? date().getTime() : Date.now();
+    (data.days[key()] ||= []).push({ subject, chapter: '', start: end - min * 60000, end, sec: min * 60 });
+    save(); render(); draw();
+  };
+
+  $('dShare').onclick = async () => {
+    const items = totals(), total = items.reduce((a, [, s]) => a + s, 0);
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = 1080;
+    c.height = 900 + items.length * 80;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.textAlign = 'center'; x.fillStyle = '#0f172a';
+    x.font = 'bold 56px sans-serif';
+    x.fillText(`Zix Note • ${date().toLocaleDateString('en-GB')}`, 540, 110);
+    x.fillText(duration(total), 540, 475);
+    let a = -Math.PI / 2;
+    x.lineWidth = 130;
+    items.forEach(([, sec], i) => {
+      const end = a + sec / total * Math.PI * 2;
+      x.strokeStyle = colors[i % colors.length];
+      x.beginPath(); x.arc(540, 455, 260, a, end); x.stroke();
+      a = end;
+    });
+    x.font = '42px sans-serif';
+    items.forEach(([name, sec], i) => {
+      const y = 860 + i * 80;
+      x.fillStyle = colors[i % colors.length]; x.fillRect(120, y - 32, 36, 36);
+      x.fillStyle = '#0f172a';
+      x.textAlign = 'left'; x.fillText(name, 180, y, 600);
+      x.textAlign = 'right'; x.fillText(duration(sec), 960, y);
+    });
+    const blob = await new Promise(r => c.toBlob(r));
+    const file = new File([blob], `Zix-Note-${key()}.png`, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) {}
+    } else {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = file.name;
+      link.click();
+    }
+  };
+
+  new MutationObserver(draw).observe($('report'), { childList: true });
+  draw();
+})();
+</script>
+<style>
+#report .r-head { justify-content:flex-start; padding:18px 20px; background:linear-gradient(120deg,#4338ca,#0f766e); }
+#report .r-head img { width:52px; height:52px; border-radius:12px; }
+#report .r-head > small { margin-left:auto; text-align:right; }
+#report .r-exam { display:flex; justify-content:space-between; gap:10px; margin:0 20px; padding:11px 14px; border-radius:10px; background:#e0e7ff; color:#3730a3; font-size:12px; font-weight:700; }
+#report .r-exam b { white-space:nowrap; }
+#report .r-day { display:flex; justify-content:space-between; margin:0 20px; padding:11px 14px; border-radius:10px; background:#0f766e; color:#fff; font-weight:700; font-size:14px; }
+#report .r-goal { margin:0 20px; padding-top:10px; font-size:12px; }
+#report .r-goal > div:first-child { display:flex; justify-content:space-between; gap:8px; }
+#report .r-goal b { color:#b45309; }
+#report .r-bar { height:7px; border-radius:7px; background:#fff; margin:7px 0 10px; overflow:hidden; }
+#report .r-goal .r-bar { background:#e5e7eb; margin-bottom:0; }
+#report .r-bar i { display:block; height:100%; border-radius:7px; }
+#report th { color:#6b7280; font-size:10px; }
+#report .r-total { display:flex; justify-content:space-between; border-top:1px solid rgba(15,23,42,.12); margin-top:6px; padding-top:8px; font-weight:700; font-size:13px; }
+</style>
+<style>
+#report.page1 { width:620px; max-width:none; border-radius:0; }
+#report.page1 .stats { display:none; }
+#report.page1 .bar { padding:10px 20px; }
+#report.page1 .r-head img { width:44px; height:44px; }
+#report.page1 #list { padding:10px 20px; display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start; }
+#report.page1 #list > :only-child { grid-column:1/-1; }
+#report.page1 .r-chart { grid-column:1/-1; display:flex; align-items:center; gap:20px; }
+#report.page1 .r-chart .pie { flex:none; width:130px; height:130px; margin:0; }
+#report.page1 .r-legend { flex:1; min-width:0; }
+#report.page1 .r-legend > div { margin-bottom:3px !important; }
+#report.page1 .r-ch { display:none !important; }
+#report.page1 .card { margin:0; padding:9px; }
+#report.page1 .card header { margin-bottom:2px; }
+#report.page1 .card .r-bar { margin:4px 0; height:5px; }
+#report.page1 .r-total { margin-top:3px; padding-top:4px; }
+.r-sum { display:flex; justify-content:space-between; border-top:1px solid #e5e7eb; padding-top:6px; margin-bottom:12px; font-weight:800; font-size:13px; }
+#report.page1 .footer { padding:6px; }
+</style>
+<script>
+(() => {
+  const btn = $('download');
+  btn.onclick = async () => {
+    const label = btn.textContent, report = $('report');
+    btn.disabled = true;
+    btn.textContent = '⏳ ছবি তৈরি হচ্ছে...';
+    try {
+      render();
+      report.classList.add('page1');
+      const shot = await html2canvas(report, { scale: 2, backgroundColor: '#ffffff', windowWidth: 700 });
+      // A4 মাপের একটা পৃষ্ঠায় পুরো রিপোর্ট বসানো হয়
+      const page = document.createElement('canvas'), x = page.getContext('2d');
+      page.width = 1240;
+      page.height = 1754;
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, page.width, page.height);
+      const k = Math.min(page.width / shot.width, page.height / shot.height);
+      x.drawImage(shot, (page.width - shot.width * k) / 2, 0, shot.width * k, shot.height * k);
+      const url = page.toDataURL('image/png');
+      $('preview').src = $('link').href = url;
+      $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+      $('modal').style.display = 'flex';
+    } catch (e) {
+      alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
+    } finally {
+      report.classList.remove('page1');
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  };
+})();
+</script>
+<style>
+.p-head .p-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.p-head .p-links button { display:block; margin:0; padding:7px 12px; font-size:12px; background:rgba(255,255,255,.2); color:#fff; text-decoration:none; }
+#pEdit { position:fixed; inset:0; z-index:8; overflow-y:auto; background:#eef4f9; padding:16px; }
+#pEdit[hidden] { display:none; }
+body.dark #pEdit { background:#0b1220; }
+#pEdit > div { max-width:460px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+#pEdit h3 { font-size:20px; margin:0; }
+#pEdit .box { padding:18px; }
+#pEdit h4 { font-size:13px; color:#64748b; margin-bottom:12px; }
+#pEdit label { display:block; font-size:12px; font-weight:700; color:#64748b; margin-bottom:12px; }
+#pEdit label input, #pEdit label select { display:block; width:100%; margin-top:6px; font-size:15px; }
+#pEdit label:last-child { margin-bottom:0; }
+#pEdit .p-actions { display:flex; gap:8px; }
+#pEdit .p-actions button { flex:1; padding:15px; background:#64748b; color:#fff; }
+#pEdit .p-actions #pSave { background:var(--ac); }
+</style>
+<script>
+(() => {
+  const keys = ['name', 'level', 'goal', 'exam', 'examDate'];
+  const cards = [...new Set(keys.map(k => $(k).closest('.box')))];
+  document.body.insertAdjacentHTML('beforeend', '<div id="pEdit" hidden><div><h3>প্রোফাইল এডিট</h3><div class="p-actions"><button id="pCancel">বাতিল</button><button id="pSave">✓ সেভ করুন</button></div></div></div>');
+  const panel = $('pEdit');
+  panel.querySelector('.p-actions').before(...cards);
+  keys.forEach(k => $(k).oninput = null);
+  const open = () => {
+    keys.forEach(k => $(k).value = data[k]);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  };
+  $('pCancel').onclick = () => panel.hidden = true;
+  $('pSave').onclick = () => {
+    keys.forEach(k => data[k] = $(k).value.trim());
+    save(); render();
+    panel.hidden = true;
+  };
+
+  // সেটিংসের ভেতরেও একই অপশন
+  $('sDark').closest('.box').insertAdjacentHTML('beforebegin', `<div class="box"><h4>অ্যাকাউন্ট</h4>
+    <button class="p-item" id="sEdit"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span>প্রোফাইল এডিট<small>নাম, লেভেল, লক্ষ্য ও পরীক্ষা</small></span></button></div>`);
+  $('sEdit').onclick = open;
+
+  const head = $('me').querySelector('.p-head');
+  const addButton = () => {
+    const info = head.lastElementChild;
+    if (!info || info.querySelector('.p-links')) return;
+    const links = document.createElement('div');
+    links.className = 'p-links';
+    links.innerHTML = '<button class="p-edit">✏️ প্রোফাইল এডিট</button>';
+    const del = info.querySelector('.p-del');
+    if (del) links.append(del);
+    info.append(links);
+  };
+  head.addEventListener('click', e => { if (e.target.closest('.p-edit')) open(); });
+  new MutationObserver(addButton).observe(head, { childList: true });
+  addButton();
+})();
+</script>
+<style>
+.rec h4 { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; text-align:center; }
+#me .rec h4 { font-size:16px; color:inherit; border:0; padding:0; }
+.rec h4 button { padding:8px 16px; background:rgba(148,163,184,.15); color:inherit; font-size:18px; }
+.rec button:disabled { opacity:.3; }
+.rec .r-range { text-align:center; font-size:12px; color:#94a3b8; margin-bottom:10px; }
+.rec canvas { display:block; width:100%; }
+.rec .r-keys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; margin-bottom:10px; }
+.rec .r-keys i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+.rec .r-tot { text-align:center; margin-top:10px; } .rec .r-tot b { display:block; font-size:20px; } .rec .r-tot small { color:#94a3b8; }
+.rec .r-share { width:100%; margin-top:12px; background:var(--ac); color:#fff; }
+</style>
+<script>
+(() => {
+  const pane = $('me').querySelector('.p-pane');
+  const colors = ['#eab308', '#9333ea', '#dc2626', '#06b6d4', '#65a30d', '#2563eb', '#0f766e', '#db2777', '#ea580c', '#64748b', '#a16207', '#4f46e5'];
+  const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+  const week = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+  const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => { const d = new Date(Date.now() - (data.roll || 0) * 3600000); d.setHours(12, 0, 0, 0); return d; };
+  const short = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const colorOf = name => {
+    const all = [...new Set([...(data.subjects || []), ...Object.values(data.days).flat().map(s => s.subject)])];
+    return colors[all.indexOf(name) % colors.length] || colors[0];
+  };
+  const day = key => data.days[key] || [];
+
+  // প্রতিটি সময়কাল: শিরোনাম, তারিখ আর বারগুলোর তালিকা
+  const periods = {
+    week: back => {
+      const s = today();
+      s.setDate(s.getDate() - (s.getDay() + 1) % 7 - back * 7);
+      const bars = [...Array(7)].map((_, i) => { const d = new Date(s); d.setDate(d.getDate() + i); return { label: [d.getDate(), week[d.getDay()]], list: day(keyOf(d)) }; });
+      const e = new Date(s); e.setDate(e.getDate() + 6);
+      return { title: 'সাপ্তাহিক রেকর্ড', range: `${short(s)} – ${short(e)}`, bars };
+    },
+    month: back => {
+      const t = today(), s = new Date(t.getFullYear(), t.getMonth() - back, 1, 12);
+      const count = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
+      const bars = [...Array(count)].map((_, i) => ({ label: [i % 5 ? '' : i + 1], list: day(`${s.getFullYear()}-${pad(s.getMonth() + 1)}-${pad(i + 1)}`) }));
+      return { title: 'মাসিক রেকর্ড', range: `${months[s.getMonth()]} ${s.getFullYear()}`, bars };
+    },
+    year: back => {
+      const y = today().getFullYear() - back;
+      const bars = months.map((_, m) => ({ label: [m + 1], list: Object.keys(data.days).filter(k => k.startsWith(`${y}-${pad(m + 1)}-`)).flatMap(day) }));
+      return { title: 'বার্ষিক রেকর্ড', range: String(y), bars };
+    }
+  };
+
+  const summarize = p => {
+    const subjects = new Map(), days = new Set();
+    p.bars.forEach(b => b.list.forEach(s => { subjects.set(s.subject, (subjects.get(s.subject) || 0) + s.sec); days.add(dayKey(new Date(s.start))); }));
+    const total = [...subjects.values()].reduce((a, b) => a + b, 0);
+    return { subjects: [...subjects].sort((a, b) => b[1] - a[1]), total, avg: days.size ? Math.round(total / days.size) : 0 };
+  };
+
+  const chart = p => {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = 700; c.height = 420;
+    const sums = p.bars.map(b => b.list.reduce((a, s) => a + s.sec, 0));
+    const step = Math.max(1, Math.ceil(Math.max(0, ...sums) / 3600 / 4)), top = step * 4 * 3600;
+    const left = 58, base = 350, height = 335, slot = (700 - left) / p.bars.length;
+    x.font = '22px sans-serif'; x.fillStyle = '#94a3b8'; x.strokeStyle = 'rgba(148,163,184,.3)';
+    for (let i = 0; i <= 4; i++) {
+      const y = base - i * height / 4;
+      x.textAlign = 'right'; x.fillText(i ? `${i * step}h` : '0', left - 10, y + 7);
+      x.beginPath(); x.moveTo(left, y); x.lineTo(700, y); x.stroke();
+    }
+    p.bars.forEach((b, i) => {
+      const parts = new Map(), w = Math.min(46, slot * .7), bx = left + i * slot + (slot - w) / 2;
+      b.list.forEach(s => parts.set(s.subject, (parts.get(s.subject) || 0) + s.sec));
+      let y = base;
+      parts.forEach((sec, name) => {
+        const h = sec / top * height;
+        y -= h;
+        x.fillStyle = colorOf(name); x.fillRect(bx, y, w, h);
+      });
+      x.fillStyle = '#94a3b8'; x.textAlign = 'center';
+      b.label.forEach((t, n) => x.fillText(t, bx + w / 2, base + 30 + n * 27));
+    });
+    return c;
+  };
+
+  const share = async p => {
+    const { subjects, total, avg } = summarize(p);
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = 800; c.height = 760 + subjects.length * 46;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = '#0f172a'; x.textAlign = 'center';
+    x.font = 'bold 40px sans-serif'; x.fillText(`Zix Note • ${p.title}`, 400, 70);
+    x.font = '28px sans-serif'; x.fillText(p.range, 400, 115);
+    subjects.forEach(([name, sec], i) => {
+      const y = 175 + i * 46;
+      x.fillStyle = colorOf(name); x.fillRect(70, y - 22, 24, 24);
+      x.fillStyle = '#0f172a';
+      x.textAlign = 'left'; x.fillText(name, 110, y, 440);
+      x.textAlign = 'right'; x.fillText(duration(sec), 730, y);
+    });
+    const top = 180 + subjects.length * 46;
+    x.drawImage(chart(p), 50, top);
+    x.textAlign = 'center'; x.fillStyle = '#0f172a';
+    x.font = 'bold 40px sans-serif'; x.fillText(`মোট ${duration(total)}`, 400, top + 490);
+    x.font = '28px sans-serif'; x.fillText(`পড়ার দিনে গড় ${duration(avg)}`, 400, top + 535);
+    const blob = await new Promise(r => c.toBlob(r));
+    const file = new File([blob], `Zix-Note-${dayKey(new Date())}.png`, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) {}
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+    }
+  };
+
+  const cards = Object.keys(periods).map(type => {
+    const el = document.createElement('div');
+    el.className = 'box rec';
+    el.id = `rec-${type}`;
+    pane.append(el);
+    let back = 0;
+    const draw = () => {
+      const p = periods[type](back), { subjects, total, avg } = summarize(p);
+      el.innerHTML = `<h4><button data-go="1" aria-label="আগের">‹</button><span>${p.title}</span><button data-go="-1" aria-label="পরের" ${back ? '' : 'disabled'}>›</button></h4>
+        <div class="r-range">${p.range}</div>
+        <div class="r-keys">${subjects.map(([n, s]) => `<span><i style="background:${colorOf(n)}"></i>${esc(n)} (${duration(s)})</span>`).join('')}</div>
+        <div class="r-graph"></div>
+        <div class="r-tot"><b>মোট ${duration(total)}</b><small>পড়ার দিনে গড় ${duration(avg)}</small></div>
+        <button class="r-share" ${total ? '' : 'disabled'}>📤 শেয়ার</button>`;
+      el.querySelector('.r-graph').append(chart(p));
+    };
+    el.onclick = e => {
+      const go = e.target.dataset.go;
+      if (go) { back = Math.max(0, back + Number(go)); draw(); }
+      else if (e.target.classList.contains('r-share')) share(periods[type](back));
+    };
+    return draw;
+  });
+  const drawAll = () => cards.forEach(d => d());
+  new MutationObserver(drawAll).observe($('report'), { childList: true });
+  drawAll();
+})();
+</script>
+</body>
+</html>
