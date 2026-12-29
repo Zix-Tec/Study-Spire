@@ -1,308 +1,275 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zix Note - Study Platform</title>
-<script>
-function loadExt(url) { var s = document.createElement('script'); s.src = url; document.head.appendChild(s); }
-loadExt("https:" + "https://cloudflare.com" + "/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-loadExt("https:" + "https://jsdelivr.net" + "/npm/chart.js");
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zix Note - Study Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
-* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 0; }
-body { background-color: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 12px 12px 80px 12px; min-height: 100vh; }
-.container { width: 100%; max-width: 480px; }
-.card { background: #1e293b; border-radius: 14px; padding: 15px; margin-bottom: 14px; border: 1px solid #334155; }
-h3 { font-size: 16px; color: #38bdf8; margin-bottom: 10px; }
-input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: white; font-size: 13.5px; margin-bottom: 8px; }
-.row { display: flex; gap: 8px; }
-button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
-.btn-primary { background: #0d9488; color: white; width: 100%; }
-.btn-start { background: #10b981; color: white; width: 100%; font-size: 15px; }
-.btn-stop { background: #ef4444; color: white; width: 100%; font-size: 15px; }
-.btn-amber { background: #f59e0b; color: #0f172a; width: 100%; margin-top: 8px; }
-.btn-sm { padding: 6px 10px; font-size: 12px; }
-.timer-box { text-align: center; font-size: 34px; font-weight: bold; color: #34d399; margin: 8px 0; font-variant-numeric: tabular-nums; }
-.nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
-.nav-item { background: none; color: #94a3b8; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 8px; }
-.nav-item.active { color: #38bdf8; }
-.nav-item span { font-size: 18px; }
-.tab-page { display: none; }
-.tab-page.active { display: block; }
-#report-card { background: #ffffff; color: #1e293b; border-radius: 14px; overflow: hidden; margin-top: 10px; }
-.rep-header { background: #0f766e; color: white; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
-.rep-profile { padding: 12px 18px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-.badge { background: #10b981; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
-.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 18px; text-align: center; }
-.stat-box { background: #f8fafc; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
-.sub-card { margin: 8px 18px; padding: 10px; border-radius: 8px; border-left: 4px solid #0d9488; background: #f0fdfa; font-size: 13px; }
-.chart-wrap { max-width: 220px; margin: 10px auto; }
-.list-item { background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #334155; font-size: 13.5px; }
-.todo-done { text-decoration: line-through; color: #64748b; }
-.chat-box { height: 280px; overflow-y: auto; background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; }
-.msg { padding: 8px 12px; border-radius: 10px; max-width: 80%; font-size: 13px; }
-.msg-me { background: #0d9488; color: white; align-self: flex-end; }
-.msg-other { background: #334155; color: #f8fafc; align-self: flex-start; }
-.msg small { display: block; font-size: 10px; opacity: 0.75; margin-bottom: 2px; }
-#previewModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 999; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-#previewModal img { max-width: 100%; max-height: 75vh; border-radius: 10px; border: 2px solid white; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+body { background: #111827; color: #1f2937; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.controls, #report, .modal-box { width: 100%; max-width: 460px; }
+.controls { background: #1f2937; border-radius: 16px; padding: 16px; }
+h3 { color: #34d399; font-size: 16px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; margin-bottom: 8px; }
+input, select { flex: 1; min-width: 0; padding: 10px; border-radius: 8px; border: 1px solid #4b5563; background: #374151; color: #fff; }
+.timer { color: #34d399; font-size: 40px; font-weight: 700; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+button, .btn { border: 0; border-radius: 8px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; text-align: center; }
+.wide { width: 100%; margin-bottom: 8px; }
+.green { background: #10b981; color: #fff; }
+.red { background: #ef4444; color: #fff; }
+.orange { background: #f59e0b; color: #111827; }
+.gray { background: #4b5563; color: #fff; font-size: 12px; padding: 8px 12px; float: right; }
+.controls::after { content: ""; display: block; clear: both; }
+#report { background: #fff; border-radius: 16px; overflow: hidden; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 20px; }
+.teal { background: #0f766e; color: #fff; }
+.light { background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
+.bar h1 { font-size: 22px; }
+.bar small { font-size: 12px; display: block; }
+.badge { background: #10b981; color: #fff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 16px 20px; text-align: center; }
+.stats div { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; font-size: 12px; color: #6b7280; }
+.stats b { display: block; font-size: 17px; color: #111827; }
+#list { padding: 16px 20px; }
+.card { border-left: 4px solid; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; }
+.card header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 4px 0; vertical-align: top; }
+th:last-child, td:last-child { text-align: right; }
+#tasks { list-style: none; color: #fff; margin-bottom: 8px; }
+#tasks li { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+#tasks input { flex: none; }
+#tasks span { flex: 1; overflow-wrap: anywhere; }
+#tasks button { padding: 4px 10px; background: #4b5563; color: #fff; }
+.pie { display: block; width: 150px; height: 150px; margin: 0 auto 12px; }
+.todo { padding: 0 20px 12px; font-size: 13px; }
+.footer { text-align: center; font-size: 11px; color: #9ca3af; padding: 12px; }
+#modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); padding: 16px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+#modal img { max-width: 100%; max-height: 75%; }
+.modal-box { display: flex; gap: 8px; }
+.modal-box > * { flex: 1; }
 </style>
 </head>
 <body>
-<div class="container">
-  <div id="authSection" class="card">
-    <h3>🎓 Zix Note - লগইন / একাউন্ট খুলুন</h3>
-    <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">SSC, HSC বা Admission শিক্ষার্থীরা একাউন্ট খুলে বন্ধুদের সাথে পড়াশোনা ট্র্যাক করুন।</p>
-    <input type="text" id="authName" placeholder="আপনার পূর্ণ নাম (নতুন একাউন্টের জন্য)">
-    <select id="authBatch">
-      <option value="SSC">ব্যাচ: SSC</option>
-      <option value="HSC" selected>ব্যাচ: HSC</option>
-      <option value="Admission">ব্যাচ: Admission</option>
-    </select>
-    <input type="email" id="authEmail" placeholder="ইমেইল এড্রেস">
-    <input type="password" id="authPass" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
-    <div class="row">
-      <button class="btn-primary" onclick="window.loginUser()">লগইন (Login)</button>
-      <button class="btn-start" onclick="window.signupUser()">নতুন একাউন্ট (Sign Up)</button>
-    </div>
+<div class="controls">
+  <h3>⚙️ Zix Note কন্ট্রোল প্যানেল</h3>
+  <div class="row">
+    <input id="name" placeholder="আপনার নাম">
+    <input id="goal" type="number" min="0" step="0.5" placeholder="Goal (ঘণ্টা)">
   </div>
+  <div class="row">
+    <select id="level"><option>SSC</option><option selected>HSC</option><option>Admission</option></select>
+  </div>
+  <div class="row">
+    <input id="exam" placeholder="পরীক্ষার নাম">
+    <input id="examDate" type="date">
+  </div>
+  <div class="row">
+    <input id="subject" placeholder="বিষয়">
+    <input id="chapter" placeholder="অধ্যায় (ঐচ্ছিক)">
+  </div>
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="wide green" id="toggle"></button>
+  <button class="wide orange" id="download">📸 রিপোর্ট ছবি হিসেবে সেভ করুন</button>
+  <div class="row">
+    <input id="task" placeholder="আজকের কাজ লিখুন">
+    <button class="green" id="addTask">যোগ</button>
+  </div>
+  <ul id="tasks"></ul>
+  <button class="gray" id="reset">সব ডাটা রিসেট করুন</button>
+</div>
 
-  <div id="appSection" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <div>
-        <strong id="topUserName" style="color:#38bdf8; font-size:16px;">Student</strong>
-        <span id="topUserBatch" style="background:#0d9488; font-size:11px; padding:2px 8px; border-radius:10px; margin-left:5px;">HSC</span>
-      </div>
-      <button class="btn-sm" style="background:#334155; color:white;" onclick="window.logoutUser()">লগআউট</button>
-    </div>
+<div id="report"></div>
 
-    <div id="tab-home" class="tab-page active">
-      <div class="card">
-        <h3>⏱️ লাইভ স্টাডি টাইমার</h3>
-        <div class="row">
-          <input type="text" id="subjectInput" placeholder="বিষয় (যেমন: Physics)">
-          <input type="number" id="goalInput" placeholder="Goal (ঘণ্টা)" value="8" style="max-width:110px;" onchange="window.updateGoal()">
-        </div>
-        <div class="timer-box" id="timerDisplay">00:00:00</div>
-        <button id="toggleBtn" class="btn-start" onclick="window.toggleTimer()">▶ পড়া শুরু করুন (Start)</button>
-        <button id="dlBtn" class="btn-amber" onclick="window.downloadReport()">📸 সারাদিনের রিপোর্ট ডাউনলোড করুন</button>
-      </div>
-
-      <div id="report-card">
-        <div class="rep-header">
-          <div><h2 style="font-size:18px;">Zix Note</h2><p style="font-size:11px;">Daily Study & Progress Report</p></div>
-          <div id="repDate" style="font-size:11px;"></div>
-        </div>
-        <div class="rep-profile">
-          <div><small style="color:#64748b; font-size:10px;">STUDENT</small><h3 id="repName" style="color:#0f172a; margin:0;">Name</h3></div>
-          <div class="badge" id="repBadge">0% GOAL</div>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box"><small style="color:#64748b; font-size:11px;">Studied</small><strong id="repTotal">0m</strong></div>
-          <div class="stat-box"><small style="color:#64748b; font-size:11px;">Goal</small><strong id="repGoal">8h</strong></div>
-          <div class="stat-box"><small style="color:#64748b; font-size:11px;">Batch</small><strong id="repBatch">HSC</strong></div>
-        </div>
-        <div class="chart-wrap"><canvas id="studyPieChart"></canvas></div>
-        <div id="repSubjectsList" style="padding-bottom:12px;"></div>
-        <div style="text-align:center; font-size:10px; color:#94a3b8; padding:8px; background:#f8fafc;">Zix Note • Study Community</div>
-      </div>
-    </div>
-
-    <div id="tab-todo" class="tab-page">
-      <div class="card">
-        <h3>✅ আজকের কাজের তালিকা (To-Do List)</h3>
-        <div class="row">
-          <input type="text" id="todoInput" placeholder="কী কী পড়বেন বা করবেন লিখুন...">
-          <button class="btn-primary" style="width:auto;" onclick="window.addTodo()">যোগ করুন</button>
-        </div>
-        <div id="todoListContainer" style="margin-top:10px;"></div>
-      </div>
-    </div>
-
-    <div id="tab-circle" class="tab-page">
-      <div class="card">
-        <h3>👥 বন্ধু সার্কেল তৈরি ও জয়েন</h3>
-        <p style="font-size:12px; color:#94a3b8; margin-bottom:8px;">আপনার বর্তমান সার্কেল কোড: <b id="currentCircleDisplay" style="color:#34d399;">Public</b></p>
-        <div class="row">
-          <input type="text" id="circleCodeInput" placeholder="সার্কেল কোড লিখুন (যেমন: HSC27)">
-          <button class="btn-primary" style="width:auto;" onclick="window.joinCircle()">সার্কেলে যুক্ত হন</button>
-        </div>
-      </div>
-      <div class="card">
-        <h3>🏆 সাপ্তাহিক লিডারবোর্ড (Weekly Top)</h3>
-        <div id="leaderboardContainer"><p style="font-size:12px; color:#94a3b8;">লোড হচ্ছে...</p></div>
-      </div>
-    </div>
-
-    <div id="tab-chat" class="tab-page">
-      <div class="card">
-        <h3>💬 স্টাডি হেল্প ও মেসেজিং (<span id="chatCircleName">Public</span>)</h3>
-        <div class="chat-box" id="chatBox"></div>
-        <div class="row">
-          <input type="text" id="chatInput" placeholder="পড়াশোনার প্রশ্ন বা মেসেজ লিখুন...">
-          <button class="btn-primary" style="width:auto;" onclick="window.sendMessage()">পাঠান</button>
-        </div>
-      </div>
-    </div>
+<div id="modal">
+  <img id="preview" alt="Report">
+  <div class="modal-box">
+    <a class="btn green" id="link">ডাউনলোড</a>
+    <button class="red" id="close">বন্ধ করুন</button>
   </div>
 </div>
 
-<div class="nav-bar" id="bottomNav" style="display:none;">
-  <button class="nav-item active" onclick="window.switchTab('home', this)"><span>⏱️</span>হোম</button>
-  <button class="nav-item" onclick="window.switchTab('todo', this)"><span>✅</span>টু-ডু</button>
-  <button class="nav-item" onclick="window.switchTab('circle', this)"><span>🏆</span>সার্কেল</button>
-  <button class="nav-item" onclick="window.switchTab('chat', this)"><span>💬</span>মেসেজ</button>
-</div>
-
-<div id="previewModal">
-  <p style="color:white; font-size:13px; margin-bottom:8px;">নিচের বাটনে চাপ দিয়ে রিপোর্টটি সেভ করুন:</p>
-  <img id="previewImg" src="">
-  <div class="row" style="margin-top:12px;">
-    <a id="directDownloadLink" download="Zix-Note-Report.png" style="background:#10b981; color:white; padding:10px 16px; border-radius:8px; text-decoration:none; font-weight:bold;">⬇ Download</a>
-    <button onclick="document.getElementById('previewModal').style.display='none'" style="background:#ef4444; color:white;">বন্ধ করুন</button>
-  </div>
-</div>
 <script>
-const sdkBase = "https:" + "https://gstatic.com" + "/firebasejs/10.8.0/";
-Promise.all([
-  import(sdkBase + "firebase-app.js"),
-  import(sdkBase + "firebase-auth.js"),
-  import(sdkBase + "firebase-firestore.js")
-]).then(([aM, uM, fM]) => {
-  const firebaseConfig = {
-    apiKey: "AIzaSyDbYTej14b0XgVyRmmIXiLSNueT7WSq__Q",
-    authDomain: "zix-note." + "firebaseapp.com",
-    projectId: "zix-note",
-    storageBucket: "zix-note." + "firebasestorage.app",
-    messagingSenderId: "529766143124",
-    appId: "1:529766143124:web:961ba93317b52c0b1d5081"
-  };
+const KEY = 'zixNoteV2';
+const $ = id => document.getElementById(id);
+const fields = ['level', 'name', 'goal', 'exam', 'examDate'];
+let data = { level: 'HSC', todos: {}, name: '', goal: 1, exam: '', examDate: '', days: {}, running: null };
+try { Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 
-  const app = aM.initializeApp(firebaseConfig);
-  const auth = uM.getAuth(app);
-  const db = fM.getFirestore(app);
+const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
-  let curU = null, uData = null, tInt = null, sec = 0, chart = null, unChat = null, unLead = null;
-  const todayKey = new Date().toISOString().slice(0, 10);
+function duration(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (h) return `${h}h ${pad(m)}m`;
+  if (m) return `${m}m ${pad(s)}s`;
+  return `${s}s`;
+}
 
-  window.signupUser = async () => {
-    const name = document.getElementById('authName').value.trim();
-    const batch = document.getElementById('authBatch').value;
-    const email = document.getElementById('authEmail').value.trim();
-    const pass = document.getElementById('authPass').value;
-    if (!name || !email || pass.length < 6) return alert("নাম, সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন!");
-    try {
-      const c = await uM.createUserWithEmailAndPassword(auth, email, pass);
-      await fM.setDoc(fM.doc(db, "users", c.user.uid), { name, batch, circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] });
-    } catch (e) { alert("সমস্যা: " + e.message); }
-  };
+function percents(list) {
+  const sum = list.reduce((a, b) => a + b, 0);
+  if (!sum) return list.map(() => 0);
+  const raw = list.map(v => v * 100 / sum), out = raw.map(Math.floor);
+  const left = 100 - out.reduce((a, b) => a + b, 0);
+  raw.map((v, i) => [v - out[i], i]).sort((a, b) => b[0] - a[0])
+    .slice(0, left).forEach(([, i]) => out[i]++);
+  return out;
+}
 
-  window.loginUser = async () => {
-    try { await uM.signInWithEmailAndPassword(auth, document.getElementById('authEmail').value.trim(), document.getElementById('authPass').value); } catch (e) { alert("লগইন ব্যর্থ: " + e.message); }
-  };
+const today = () => (data.todos[dayKey(new Date())] ||= []);
 
-  window.logoutUser = () => uM.signOut(auth);
-
-  uM.onAuthStateChanged(auth, async (u) => {
-    if (u) {
-      curU = u; document.getElementById('authSection').style.display = 'none'; document.getElementById('appSection').style.display = 'block'; document.getElementById('bottomNav').style.display = 'flex';
-      const s = await fM.getDoc(fM.doc(db, "users", u.uid));
-      uData = s.exists() ? s.data() : { name: "Student", batch: "HSC", circle: "Public", goalHours: 8, weeklySec: 0, dailyDate: todayKey, subjects: {}, todos: [] };
-      if (uData.dailyDate !== todayKey) { uData.dailyDate = todayKey; uData.subjects = {}; await saveU(); }
-      renderAll(); listenData();
-    } else {
-      document.getElementById('authSection').style.display = 'block'; document.getElementById('appSection').style.display = 'none'; document.getElementById('bottomNav').style.display = 'none';
-    }
+function pie(values, colors) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 300;
+  const x = c.getContext('2d'), sum = values.reduce((a, b) => a + b, 0);
+  if (!sum) return '';
+  let start = -Math.PI / 2;
+  values.forEach((v, i) => {
+    const end = start + v / sum * Math.PI * 2;
+    x.fillStyle = colors[i % colors.length][0];
+    x.beginPath(); x.moveTo(150, 150); x.arc(150, 150, 148, start, end); x.fill();
+    start = end;
   });
+  return `<img class="pie" src="${c.toDataURL()}" alt="Pie chart">`;
+}
 
-  async function saveU() { if (curU) await fM.setDoc(fM.doc(db, "users", curU.uid), uData, { merge: true }); }
-  function fmt(s) { const h = Math.floor(s/3600), m = Math.floor((s%3600)/60); return h > 0 ? `${h}h ${m}m` : `${m}m ${s%60}s`; }
-  window.updateGoal = async () => { uData.goalHours = parseFloat(document.getElementById('goalInput').value) || 8; await saveU(); renderAll(); };
+function renderTasks() {
+  $('tasks').innerHTML = today().map((t, i) =>
+    `<li><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}><span>${esc(t.text)}</span><button data-del="${i}">✕</button></li>`).join('');
+}
 
-  window.toggleTimer = async () => {
-    const btn = document.getElementById('toggleBtn'), sub = document.getElementById('subjectInput').value.trim();
-    if (!tInt) {
-      if (!sub) return alert("আগে বিষয়ের নাম লিখুন!");
-      tInt = setInterval(() => { sec++; document.getElementById('timerDisplay').innerText = `${String(Math.floor(sec/3600)).padStart(2,'0')}:${String(Math.floor((sec%3600)/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`; }, 1000);
-      btn.innerText = "⏹ পড়া শেষ ও সেভ করুন (Stop)"; btn.className = "btn-stop";
-    } else {
-      clearInterval(tInt); tInt = null; uData.subjects[sub] = (uData.subjects[sub] || 0) + sec; uData.weeklySec = (uData.weeklySec || 0) + sec; sec = 0;
-      document.getElementById('timerDisplay').innerText = "00:00:00"; btn.innerText = "▶ পড়া শুরু করুন (Start)"; btn.className = "btn-start"; await saveU(); renderAll();
-    }
-  };
+function render() {
+  const now = new Date();
+  const dateText = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const sessions = data.days[dayKey(now)] || [];
+  const subjects = new Map();
+  sessions.forEach(s => {
+    if (!subjects.has(s.subject)) subjects.set(s.subject, []);
+    subjects.get(s.subject).push(s);
+  });
+  const totals = [...subjects.values()].map(l => l.reduce((a, s) => a + s.sec, 0));
+  const total = totals.reduce((a, b) => a + b, 0);
+  const goalSec = Math.round((Number(data.goal) || 0) * 3600);
+  const done = goalSec ? Math.min(100, Math.floor(total * 100 / goalSec)) : 0;
+  const goalText = goalSec ? duration(goalSec) : '—';
+  const badge = done >= 100 ? 'BEST' : done >= 50 ? 'GOOD' : 'STARTED';
+  const days = data.examDate
+    ? Math.round((new Date(data.examDate + 'T00:00') - new Date(dayKey(now) + 'T00:00')) / 86400000)
+    : null;
+  const colors = [['#10b981', '#f0fdf4'], ['#f97316', '#fff7ed'], ['#3b82f6', '#eff6ff'], ['#a855f7', '#faf5ff']];
+  const shares = percents(totals);
 
-  window.addTodo = async () => {
-    const txt = document.getElementById('todoInput').value.trim(); if (!txt) return;
-    uData.todos = uData.todos || []; uData.todos.push({ text: txt, done: false }); document.getElementById('todoInput').value = ""; await saveU(); renderTodos();
-  };
-  window.toggleTodo = async (i) => { uData.todos[i].done = !uData.todos[i].done; await saveU(); renderTodos(); };
-  window.delTodo = async (i) => { uData.todos.splice(i, 1); await saveU(); renderTodos(); };
+  const cards = [...subjects].map(([sub, list], i) => {
+    const [line, bg] = colors[i % colors.length];
+    const rows = list.map(s =>
+      `<tr><td>${clock(s.start)} - ${clock(s.end)}</td><td>${esc(s.chapter || '—')}</td><td>${duration(s.sec)}</td></tr>`).join('');
+    return `<div class="card" style="border-color:${line};background:${bg}">
+      <header><div><b>${esc(sub)}</b><br><small>Studied ${list.length} ${list.length === 1 ? 'time' : 'times'}</small></div>
+      <b>${duration(totals[i])} · ${shares[i]}%</b></header>
+      <table><tr><th>Time</th><th>Chapter</th><th>Duration</th></tr>${rows}</table></div>`;
+  }).join('');
 
-  function renderTodos() {
-    document.getElementById('todoListContainer').innerHTML = (uData.todos || []).map((t, i) => `<div class="list-item"><span onclick="window.toggleTodo(${i})" style="cursor:pointer;" class="${t.done ? 'todo-done' : ''}">${t.done ? '☑️' : '⬜'} ${t.text}</span><button class="btn-sm" style="background:#ef4444; color:white;" onclick="window.delTodo(${i})">✕</button></div>`).join('') || '<p style="font-size:12px; color:#94a3b8;">কোনো কাজ যোগ করা হয়নি।</p>';
+  $('report').innerHTML = `
+    <div class="bar teal"><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
+    <div class="bar light"><span>${data.level} · <b>${esc(data.exam || '—')}</b></span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
+    <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
+    <div class="bar teal"><span>Goal ${goalText} · Studied ${duration(total)}</span><span>${done >= 100 ? 'Completed' : 'Not completed'}</span></div>
+    <div id="list">${pie(totals, colors)}${cards || 'আজ এখনো কোনো পড়া যোগ হয়নি।'}</div>
+    ${today().length ? `<div class="todo"><b>To-do (${today().filter(t => t.done).length}/${today().length})</b>${today().map(t => `<div>${t.done ? '✅' : '⬜'} ${esc(t.text)}</div>`).join('')}</div>` : ''}
+    <div class="footer">Zix Note • Created by Musfiq<br>Generated: ${now.toLocaleString('en-US')}</div>`;
+}
+
+// সময় ঘড়ি থেকে হিসাব হয়, তাই স্ক্রিন বন্ধ থাকলেও ঠিক থাকবে
+function tick() {
+  const sec = data.running ? Math.floor((Date.now() - data.running.start) / 1000) : 0;
+  $('timer').textContent = [sec / 3600, sec % 3600 / 60, sec % 60].map(v => pad(Math.floor(v))).join(':');
+}
+
+function syncButton() {
+  const on = !!data.running;
+  $('toggle').textContent = on ? '⏹ পড়া শেষ ও সেভ করুন (Stop)' : '▶ পড়া শুরু করুন (Start)';
+  $('toggle').className = 'wide ' + (on ? 'red' : 'green');
+  $('subject').disabled = $('chapter').disabled = on;
+}
+
+$('toggle').onclick = () => {
+  if (data.running) {
+    const end = Date.now(), r = data.running;
+    (data.days[dayKey(new Date(r.start))] ||= []).push({ ...r, end, sec: Math.floor((end - r.start) / 1000) });
+    data.running = null;
+  } else {
+    let subject = $('subject').value.trim();
+    if (!subject) return alert('আগে বিষয়ের নাম লিখুন।');
+    subject = subject[0].toUpperCase() + subject.slice(1);
+    data.running = { subject, chapter: $('chapter').value.trim(), start: Date.now() };
   }
-
-  window.joinCircle = async () => {
-    const code = document.getElementById('circleCodeInput').value.trim(); if (!code) return alert("সার্কেল কোড লিখুন!");
-    uData.circle = code; await saveU(); renderAll(); listenData(); alert(`আপনি "${code}" সার্কেলে যুক্ত হয়েছেন!`);
-  };
-
-  function listenData() {
-    if (unLead) unLead(); if (unChat) unChat();
-    const cName = uData.circle || "Public";
-    document.getElementById('currentCircleDisplay').innerText = cName; document.getElementById('chatCircleName').innerText = cName;
-    unLead = fM.onSnapshot(fM.query(fM.collection(db, "users"), fM.where("circle", "==", cName)), (snap) => {
-      let list = []; snap.forEach(d => list.push(d.data())); list.sort((a, b) => (b.weeklySec || 0) - (a.weeklySec || 0));
-      document.getElementById('leaderboardContainer').innerHTML = list.map((u, i) => `<div class="list-item"><span><b>#${i+1}</b> ${u.name} <small style="color:#38bdf8;">(${u.batch})</small></span><strong style="color:#34d399;">${fmt(u.weeklySec || 0)}</strong></div>`).join('');
-    });
-    unChat = fM.onSnapshot(fM.query(fM.collection(db, "messages"), fM.where("circle", "==", cName)), (snap) => {
-      let msgs = []; snap.forEach(d => msgs.push(d.data())); msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      const box = document.getElementById('chatBox'); box.innerHTML = "";
-      msgs.forEach(m => { box.innerHTML += `<div class="msg ${m.uid === curU.uid ? 'msg-me' : 'msg-other'}"><small>${m.sender} (${m.batch})</small>${m.text}</div>`; });
-      box.scrollTop = box.scrollHeight;
-    });
-  }
-
-  window.sendMessage = async () => {
-    const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return; inp.value = "";
-    await fM.addDoc(fM.collection(db, "messages"), { circle: uData.circle || "Public", uid: curU.uid, sender: uData.name, batch: uData.batch, text: txt, ts: Date.now() });
-  };
-
-  function renderAll() {
-    document.getElementById('topUserName').innerText = uData.name; document.getElementById('topUserBatch').innerText = uData.batch;
-    document.getElementById('repName').innerText = uData.name; document.getElementById('repBatch').innerText = uData.batch;
-    document.getElementById('repDate').innerText = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
-    document.getElementById('goalInput').value = uData.goalHours; document.getElementById('repGoal').innerText = `${uData.goalHours}h`;
-    const subs = uData.subjects || {}, keys = Object.keys(subs);
-    let total = 0; keys.forEach(k => total += subs[k]);
-    document.getElementById('repTotal').innerText = fmt(total);
-    document.getElementById('repBadge').innerText = `${Math.min(100, Math.round((total / (uData.goalHours * 3600)) * 100))}% GOAL`;
-    document.getElementById('repSubjectsList').innerHTML = keys.map(k => `<div class="sub-card"><b>${k}</b>: ${fmt(subs[k])}</div>`).join('');
-    renderTodos();
-    if (window.Chart) {
-      if (chart) chart.destroy();
-      const cLabels = keys.length ? keys : ['No Study'];
-      const cVals = keys.length ? keys.map(k => Math.round(subs[k]/60) || 1) : new Array(1).fill(1);
-      chart = new Chart(document.getElementById('studyPieChart').getContext('2d'), { type: 'pie', data: { labels: cLabels, datasets: [{ data: cVals, backgroundColor: ['#0d9488','#f97316','#3b82f6','#eab308','#8b5cf6','#ec4899'] }] }, options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } } });
-    }
-  }
-}).catch(err => alert("Firebase লোড সমস্যা: " + err.message));
-
-window.switchTab = (name, el) => {
-  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active'); el.classList.add('active');
+  save(); syncButton(); tick(); render();
 };
 
-window.downloadReport = () => {
-  const btn = document.getElementById('dlBtn'); btn.innerText = "⏳ তৈরি হচ্ছে...";
-  if (!window.html2canvas) return alert("লাইব্রেরি লোড হচ্ছে, ২ সেকেন্ড পর আবার চেষ্টা করুন।");
-  window.html2canvas(document.getElementById('report-card'), { scale: 2 }).then(c => {
-    const url = c.toDataURL("image/png"); document.getElementById('previewImg').src = url; document.getElementById('directDownloadLink').href = url;
-    document.getElementById('previewModal').style.display = 'flex'; btn.innerText = "📸 সারাদিনের রিপোর্ট ডাউনলোড করুন";
-  });
+$('download').onclick = async () => {
+  const btn = $('download'), label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ ছবি তৈরি হচ্ছে...';
+  try {
+    render();
+    const canvas = await html2canvas($('report'), { scale: 2, backgroundColor: '#ffffff' });
+    const url = canvas.toDataURL('image/png');
+    $('preview').src = $('link').href = url;
+    $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+    $('modal').style.display = 'flex';
+  } catch (e) {
+    alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = label;
+  }
 };
+
+const refresh = () => { save(); renderTasks(); render(); };
+$('addTask').onclick = () => {
+  const text = $('task').value.trim();
+  if (!text) return;
+  today().push({ text, done: false });
+  $('task').value = '';
+  refresh();
+};
+$('tasks').onclick = e => {
+  const { i, del } = e.target.dataset;
+  if (i !== undefined) today()[i].done = e.target.checked;
+  else if (del !== undefined) today().splice(del, 1);
+  else return;
+  refresh();
+};
+
+$('close').onclick = () => $('modal').style.display = 'none';
+
+$('reset').onclick = () => {
+  if (!confirm('সব পড়াশোনার ডাটা মুছে ফেলবেন?')) return;
+  data.days = {};
+  data.todos = {};
+  data.running = null;
+  save(); syncButton(); tick(); renderTasks(); render();
+};
+
+fields.forEach(f => {
+  $(f).value = data[f];
+  $(f).oninput = () => { data[f] = $(f).value; save(); render(); };
+});
+if (data.running) {
+  $('subject').value = data.running.subject;
+  $('chapter').value = data.running.chapter;
+}
+syncButton(); tick(); renderTasks(); render();
+setInterval(tick, 1000);
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="social.js"></script>
 </body>
 </html>
