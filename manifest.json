@@ -1,6 +1,6 @@
 {
-  "name": "Focus Nest",
-  "short_name": "Focus Nest",
+  "name": "FocusNest",
+  "short_name": "FocusNest",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
