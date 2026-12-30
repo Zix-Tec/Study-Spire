@@ -1415,8 +1415,8 @@ body.dark #pEdit { background:#0b1220; }
   });
 })();
 </script>
-<script src="members.js"></script>
-<script src="dial.js"></script>
+
+
 <style>
 #room{position:fixed;inset:0;z-index:9;overflow-y:auto;background:#f4f7fb;color:#111827;padding:16px;text-align:center}
 #room[hidden]{display:none}
@@ -1583,6 +1583,273 @@ body .box, body #social, body nav, body .p-stats div, body .subject, body #home 
     if (!data.dark) $('sDark').click();
     range.value = 35; range.oninput({ target: range });
     $('blur').value = 10; $('blur').oninput({ target: $('blur') });
+  };
+})();
+</script>
+<style>
+body { -webkit-text-stroke:var(--fw,0px) currentColor; }
+#splash { -webkit-text-stroke:0; }
+body.photo:not(.dark) small, body.photo:not(.dark) .p-stats div, body.photo:not(.dark) .subject small, body.photo:not(.dark) #me .box h4, body.photo:not(.dark) .p-seg button:not(.on), body.photo:not(.dark) nav button:not(.on) { color:#1e293b !important; }
+</style>
+<script>
+(() => {
+  const range = $('glass');
+  if (range) {
+    range.closest('.p-item').insertAdjacentHTML('beforebegin', '<label class="p-item" style="display:block">লেখার গাঢ়ত্ব<input type="range" id="fw" min="0" max="0.6" step="0.1" style="width:100%;padding:0;margin-top:10px"></label>');
+    range.closest('.box').insertAdjacentHTML('afterend', '<div class="box"><h4>ভাষা (Language)</h4><div class="row"><button class="wide" id="langBn">বাংলা</button><button class="wide" id="langEn">English</button></div></div>');
+    const fw = v => document.body.style.setProperty('--fw', v + 'px');
+    $('fw').value = data.fw || 0; fw($('fw').value);
+    $('fw').oninput = e => { data.fw = Number(e.target.value); fw(data.fw); save(); };
+    $(data.lang === 'en' ? 'langEn' : 'langBn').classList.add('green');
+    for (const [id, v] of [['langBn', 'bn'], ['langEn', 'en']]) $(id).onclick = () => { data.lang = v; save(); location.reload(); };
+  }
+  const EN = data.lang === 'en';
+  const pairs = `টাইমার=Timer|কাজ=Tasks|রিপোর্ট=Report|বন্ধু=Friends|প্রোফাইল=Profile|সেটিংস=Settings|অ্যাকাউন্ট=Account|প্রোফাইল এডিট=Edit profile|নাম, লেভেল, লক্ষ্য ও পরীক্ষা=Name, level, goal and exam|অ্যাপের চেহারা=Appearance|ডার্ক মোড=Dark mode|রাতে পড়ার জন্য চোখে আরাম=Easy on the eyes at night|কাস্টমাইজ থিম=Customize theme|রং বাছুন বা নিজের ছবি দিন=Pick a color or your own photo|নিজের ছবি দিন=Use my photo|ছবি সরান=Remove photo|লেখার গাঢ়ত্ব=Text boldness|কার্ডের ঘনত্ব:=Card opacity:|কমালে পেছনের ছবি বেশি দেখা যাবে=Lower shows more of the background|ঝাপসা ভাব:=Blur:|কাঁচের মতো স্টাইল দিন=Apply glass style|টাইমার স্টাইল=Timer style|ঘড়ির চেহারা=Clock look|সাধারণ=Normal|বড়=Large|রঙিন কার্ড=Color card|গোল রিং=Ring|পড়াশোনা=Study|টাইমারের সর্বোচ্চ সময়=Maximum timer length|সময় শেষে নিজে থেমে যাবে=Stops by itself|সীমা নেই=No limit|১ ঘণ্টা=1 hour|২ ঘণ্টা=2 hours|৩ ঘণ্টা=3 hours|৬ ঘণ্টা=6 hours|নতুন দিন শুরু=New day starts|রাত জেগে পড়লে কাজে লাগবে=Useful for late-night study|রাত ১২টা=12 AM|রাত ১টা=1 AM|রাত ২টা=2 AM|রাত ৩টা=3 AM|ভোর ৪টা=4 AM|সাউন্ড=Sound|টাইমার শুরু ও শেষে শব্দ=Beep on start and stop|স্ক্রিন জাগিয়ে রাখুন=Keep screen on|টাইমার চললে, ব্যাটারি বেশি খরচ হবে=While timing; uses more battery|সেকেন্ড দেখান=Show seconds|পড়ার হিসাবে সেকেন্ডসহ=Include seconds in totals|গভীর পড়ার মোড=Deep focus mode|টাইমার চালু হলে শুধু ঘড়ি দেখাবে=Shows only the clock|ডাটা=Data|ব্যাকআপ নিন=Back up|পড়ার ডাটা ফাইলে সেভ করুন=Save study data to a file|ব্যাকআপ ফিরিয়ে আনুন=Restore backup|আগের ফাইল থেকে ডাটা আনুন=Load data from a file|অন্যান্য=Other|অ্যাপ শেয়ার করুন=Share app|বন্ধুদের লিংক পাঠান=Send the link to friends|মোট পড়া=Total study|পড়ার দিন=Study days|দিন বাকি=Days left|সাপ্তাহিক রেকর্ড=Weekly record|মাসিক রেকর্ড=Monthly record|বার্ষিক রেকর্ড=Yearly record|শেয়ার=Share|রবি=Sun|সোম=Mon|মঙ্গল=Tue|বুধ=Wed|বৃহ=Thu|শুক্র=Fri|শনি=Sat|আজ=Today|গতকাল=Yesterday|এডিট=Edit|মুছুন=Delete|যোগ=Add|সব=All|বাকি=Pending|শেষ=Done|জরুরি=Urgent|পরে=Later|আজকের পরিকল্পনা=Today's plan|প্রথম কাজটি যোগ করুন=Add your first task|আজকের কাজ লিখুন=Write a task for today|শেষ হওয়া কাজ মুছুন=Clear finished tasks|এখানে কোনো কাজ নেই।=No tasks here.|সময় যোগ করুন=Add time|এই দিনে কোনো পড়া নেই।=No study on this day.|অপশন=Options|বিষয় যোগ করুন=Add subject|বিষয়ের নাম=Subject name|নতুন অধ্যায় যোগ করুন=Add chapter|নাম এডিট করুন=Rename|ডিলিট করুন=Delete|বাতিল=Cancel|সেভ করুন=Save|নিচের + চেপে প্রথম বিষয় যোগ করুন।=Tap + to add your first subject.|আগে বিষয়ের নাম লিখুন।=Enter a subject name first.|আগে টাইমার বন্ধ করুন।=Stop the timer first.|আগে চলমান টাইমার বন্ধ করুন।=Stop the running timer first.|পড়া শেষ ও সেভ করুন (Stop)=Stop and save|পড়া শুরু করুন (Start)=Start studying|পড়া শেষ করুন=Stop studying|অ্যাপে ফিরে যান=Back to app|সময় শেষ! পড়া সেভ হয়েছে।=Time is up! Study saved.|প্রোফাইল ছবি সরাবেন?=Remove profile photo?|রিপোর্ট ছবি হিসেবে সেভ করুন=Save report as image|ডাউনলোড=Download|বন্ধ করুন=Close|সব ডাটা রিসেট করুন=Reset all data`.split('|').map(p => p.split('='));
+  const extra = [['Total studied', 'মোট পড়েছেন'], ['Goal', 'লক্ষ্য'], ['Subjects', 'বিষয়'], ['Timer', 'টাইমার'], ['Stopwatch', 'স্টপওয়াচ'], ['Ambient', 'শব্দ'], ['Start', 'শুরু'], ['Pause', 'বিরতি'], ['Resume', 'আবার শুরু'], ['Done', 'শেষ']];
+  const map = new Map(EN ? pairs : extra);
+  const rules = EN ? [[/^(SSC|HSC|Admission) শিক্ষার্থী$/, '$1 student'], [/^মোট (\d.*)$/, 'Total $1'], [/^পড়ার দিনে গড় (.*)$/, 'Average per study day $1']] : [];
+  const tr = text => {
+    // শুরুর ইমোজি বা চিহ্ন রেখে বাকি লেখাটা পুরো মিললে তবেই অনুবাদ
+    const [, pre, core, post] = text.match(/^([^A-Za-z0-9\u0980-\u09ff(]*)([\s\S]*?)(\s*)$/);
+    let out = map.get(core);
+    if (!out) for (const [re, to] of rules) if (re.test(core)) out = core.replace(re, to);
+    return out ? pre + out + post : text;
+  };
+  // ব্যবহারকারীর নিজের লেখা (বিষয়, কাজ, নাম) অনুবাদ হবে না
+  const skip = '#social, #addF, .fr b, .fr .av, #fId, #msgs, #splash, .subject, #tasks span, #rSub, .p-head b, script, style, textarea';
+  const set = (o, k) => { const v = o[k]; if (v) { const n = tr(v); if (n !== v) o[k] = n; } };
+  function walk() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (!n.parentElement.closest(skip)) set(n, 'data');
+    document.querySelectorAll('[placeholder]').forEach(el => set(el, 'placeholder'));
+    document.querySelectorAll('#room [data-l]').forEach(el => set(el.dataset, 'l'));
+  }
+  for (const f of ['alert', 'confirm', 'prompt']) { const old = window[f].bind(window); window[f] = (m, ...r) => old(tr(String(m)), ...r); }
+  let queued;
+  new MutationObserver(() => { queued ||= requestAnimationFrame(() => { queued = 0; walk(); }); })
+    .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['data-l', 'placeholder'] });
+  walk();
+})();
+</script>
+<style>
+body[data-tc] :is(header.top, h3, h4, b, small, span, label, td, th, li, .p-item, .subject .go, .stats div, .p-stats div, .p-seg button, nav button:not(.on), #timer, #rSub, #room .acts button::after):not(#splash *, .p-head *, #report *) { color:var(--tc) !important; }
+body[data-tc] #room .acts button::after { color:var(--tc) !important; }
+body[data-tc] :is(#rNums, #rText) { fill:var(--tc); }
+body[data-tc][data-ts=card] #timer { color:#fff !important; }
+.tc-dots { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; align-items:center; }
+.tc-dots button { width:34px; height:34px; padding:0; border-radius:50%; border:2px solid #94a3b8; }
+.tc-dots input { width:44px; height:34px; padding:0; flex:none; border:0; background:none; }
+</style>
+<script>
+(() => {
+  const at = $('fw')?.closest('.p-item');
+  if (!at) return;
+  const en = data.lang === 'en';
+  const colors = ['#ffffff', '#111827', '#fde047', '#4ade80', '#38bdf8', '#f472b6', '#fb923c', '#c084fc'];
+  at.insertAdjacentHTML('afterend', `<div class="p-item" style="display:block">${en ? 'Text color' : 'লেখার রং'}<div class="tc-dots">${colors.map(c => `<button data-tc="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<input type="color" id="tcPick" value="${data.tc || '#111827'}"><button id="tcReset" style="width:auto;border-radius:20px;padding:0 14px">${en ? 'Default' : 'আগের রং'}</button></div></div>`);
+  const apply = c => {
+    if (c) { document.body.dataset.tc = c; document.body.style.setProperty('--tc', c); }
+    else delete document.body.dataset.tc;
+  };
+  const choose = c => { data.tc = c; apply(c); save(); };
+  at.nextElementSibling.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => choose(b.dataset.tc));
+  $('tcPick').oninput = e => choose(e.target.value);
+  $('tcReset').onclick = () => choose('');
+  apply(data.tc);
+})();
+</script>
+<style>
+body #social { background:#fff; color:#111827; padding:18px; }
+body.dark #social { background:#162235; color:#fff; }
+#social #friends, #social #copy, #social #copy ~ .row, #social #copy + .row, #social h3:has(+ #copy) { display:none; }
+#frTop { display:flex; justify-content:space-between; align-items:center; }
+#frTop h2 { margin:0; font-size:30px; }
+body #frPlus { width:50px; height:50px; padding:0; font-size:28px; background:none; color:inherit; border:2px solid; border-radius:16px; }
+#frBanner { background:#e7f6ec; color:#14532d; border-radius:16px; padding:14px; margin:12px 0; }
+.fr { display:flex; align-items:center; gap:10px; padding:14px 0; border-bottom:2px dashed #d1d5db; }
+.fr > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+.fr small { display:block; opacity:.7; }
+.fr .av { flex:none; width:48px; height:48px; border-radius:50%; background:#dbeafe; color:#111827; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; position:relative; }
+.fr .av.live::after { content:''; position:absolute; right:-1px; bottom:-1px; width:12px; height:12px; border-radius:50%; background:#22c55e; border:2px solid #fff; }
+body .fr button, body #addF button { flex:none; border-radius:30px; background:#0b6bcb; color:#fff; padding:10px 14px; margin:0; }
+body .fr button.ring, body #addF button.ring { background:none; color:inherit; border:2px solid; }
+body .fr button.soft { background:#e5e7eb; color:#111827; }
+#addF { position:fixed; inset:0; z-index:9; overflow-y:auto; background:#fff; color:#111827; padding:18px; }
+#addF[hidden] { display:none; }
+body.friends, body.friends::before { background:#fff !important; }
+body.dark.friends, body.dark.friends::before { background:#111827 !important; }
+body.friends header.top { display:none; }
+body.friends { min-height:100vh; }
+body #addF .fr button.soft { background:#e5e7eb; color:#111827; }
+body.friends #social { background:none !important; box-shadow:none; padding:4px; backdrop-filter:none; }
+#social #inside > :not(#frTop, #frBanner, #frList) { display:none !important; }
+#frTop h2 { font-size:36px !important; }
+body #frPlus { border-width:3px; }
+body .fr button.ring[data-f=chat] { width:46px; height:46px; padding:0; border-radius:50%; border-width:3px; display:flex; align-items:center; justify-content:center; }
+.fr b { font-size:17px; }
+#chat { position:fixed; inset:0; z-index:9; overflow-y:auto; background:#fff; color:#111827; padding:18px; }
+body.dark #chat { background:#111827; color:#fff; }
+#chat[hidden] { display:none; }
+#chat #msgs { max-height:65vh; overflow-y:auto; }
+#chat #msgs p { background:#e5e7eb; color:#111827; padding:8px 12px; border-radius:14px; }
+#chat #msgs p.mine { background:#0b6bcb; color:#fff; text-align:right; }
+#addF h3 { margin:28px 0 4px; }
+#addF input { width:100%; box-sizing:border-box; background:#fff; color:#111827; border:2px solid #111827; border-radius:16px; padding:16px; }
+body #addF #fSend { width:100%; margin-top:12px; padding:15px; }
+</style>
+<div id="addF" hidden>
+  <div class="fr"><button class="ring" id="fBack">‹</button><div><small>Your ID</small><b id="fId"></b></div><button class="ring" id="fCopy">Copy</button></div>
+  <h2>Add friend</h2>
+  <h3>Friend’s ID</h3>
+  <input id="fCode" placeholder="Paste friend ID here">
+  <button id="fSend">Send request</button>
+  <div id="fReq"></div>
+  <div id="fSug"></div>
+  <details id="fMore"><summary>Leaderboard</summary></details>
+</div>
+<script>
+(() => {
+  if (!$('social') || typeof openChat !== 'function') return;
+  $('inside').insertAdjacentHTML('afterbegin', '<div id="frTop"><h2>Friends</h2><button id="frPlus" aria-label="Add friend">+</button></div><div id="frBanner"></div><div id="frList"></div>');
+  $('chat').insertAdjacentHTML('beforeend', '<div class="row"><button class="gray" data-old="report">রিপোর্ট</button><button class="red" data-old="block">ব্লক</button></div>');
+  // মেসেজ পর্দা, লিডারবোর্ড আর আগের সেটিংস নিজের জায়গায় সরানো
+  $('chat').insertAdjacentHTML('afterbegin', '<button class="gray" id="chatBack">‹ Back</button>');
+  document.body.append($('chat'));
+  $('chatBack').onclick = () => closeChat();
+  $('fMore').append($('board'));
+  const move = () => {
+    const box = $('langBn')?.closest('.box');
+    if (box) box.append($('share').closest('label'), $('notify'));
+  };
+  move();
+  const PALETTE = ['#ffe0d6', '#ffd9de', '#dbeafe', '#f3e1d3', '#e9e1f7'];
+  const color = id => PALETTE[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
+  const ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/></svg>';
+  let code = '', asked = false;
+  // ছোট ID (FOCUS-1234); অনুমতি না থাকলে লম্বা ID-ই দেখাবে
+  async function shortId() {
+    if (asked || !me) return;
+    asked = true;
+    if (data.fcode?.uid === me.uid) { code = data.fcode.code; return; }
+    for (let i = 0; i < 5; i++) {
+      const c = 'FOCUS-' + Math.floor(1000 + Math.random() * 9000);
+      try {
+        await db.doc(`codes/${c}`).set({ uid: me.uid });
+        code = c; data.fcode = { uid: me.uid, code: c }; save(); return;
+      } catch (e) { console.warn(e); }
+    }
+  }
+  const PING = '👋 Ping! পড়তে বসো';
+  const name = p => p.names[other(p)] || users[other(p)]?.name || 'New request';
+  // আগের বোতামগুলোই চাপা হয়, তাই গ্রহণ/ব্লক/রিপোর্টের নিয়ম একই থাকে
+  const old = (act, id) => $('friends').querySelector(`[data-act="${act}"][data-id="${id}"]`)?.click();
+  const row = (p, sub, buttons, live) => `<div class="fr"><span class="av ${live ? 'live' : ''}" style="background:${color(other(p))}">${esc([...name(p)][0])}</span><div><b>${esc(name(p))}</b><small>${esc(sub)}</small></div>${buttons}</div>`;
+  const btn = (act, p, text, cls = '') => `<button class="${cls}" data-f="${act}" data-id="${p.id}">${text}</button>`;
+  const put = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
+  const listening = {};
+
+  // বন্ধুর শেষ মেসেজ Ping হলে জানায়
+  function listen(p) {
+    if (listening[p.id]) return;
+    listening[p.id] = db.collection(`pairs/${p.id}/messages`).orderBy('at').limitToLast(1).onSnapshot(s => {
+      const d = s.docs[0], m = d?.data();
+      if (!m || m.from === me?.uid || m.text !== PING || !m.at || Date.now() - m.at.toMillis() > 120000 || data.lastPing === d.id) return;
+      data.lastPing = d.id; save();
+      const body = `${p.names[m.from] || 'বন্ধু'} আপনাকে পড়তে ডাকছে!`;
+      navigator.vibrate?.(400);
+      if (window.Notification?.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Zix Note', { body, icon: 'icon-192-v2.png' }));
+      else alert(body);
+    }, () => { delete listening[p.id]; });
+  }
+
+  function render() {
+    const friends = me ? pairs.filter(p => p.status === 'accepted') : [];
+    Object.keys(listening).filter(id => !friends.some(p => p.id === id)).forEach(id => { listening[id](); delete listening[id]; });
+    if (!me) { $('addF').hidden = true; return; }
+    friends.forEach(listen);
+    const live = p => users[other(p)] && isLive(users[other(p)]);
+    shortId();
+    const n = friends.filter(live).length;
+    put($('frBanner'), `${n} ${n === 1 ? 'friend is' : 'friends are'} focusing right now`);
+    const active = p => Date.now() - (users[other(p)]?.seen || 0) * 60000 < 180000;
+    put($('frList'), friends.map(p => row(p,
+      live(p) ? `Focusing · ${Math.max(0, Math.floor((Date.now() - users[other(p)].studying.start) / 60000))} min` : active(p) ? 'Active' : 'Offline',
+      btn('chat', p, ICON, 'ring') + btn('ping', p, 'Ping!'), live(p) || active(p))).join('') || '<p>Tap + to add a friend.</p>');
+    const incoming = pairs.filter(p => p.status === 'pending' && p.to === me.uid);
+    const sent = pairs.filter(p => p.status === 'pending' && p.from === me.uid);
+    const blocked = pairs.filter(p => p.status === 'blocked' && p.by === me.uid);
+    $('frPlus').textContent = incoming.length ? `+${incoming.length}` : '+';
+    $('fId').textContent = code || me.uid;
+    put($('fReq'), '<h3>Friend requests</h3>' + (incoming.map(p => row(p, 'Wants to be your friend', btn('accept', p, 'Accept') + btn('remove', p, 'Reject', 'soft'))).join('') || '<p>No new requests.</p>')
+      + sent.map(p => row(p, 'Request sent', '')).join('')
+      + blocked.map(p => row(p, 'Blocked', btn('remove', p, 'Unblock', 'soft'))).join(''));
+    // বন্ধুদের বন্ধু থেকে সাজেশন
+    const known = new Set([me.uid, ...pairs.map(other)]), found = {};
+    friends.forEach(p => (users[other(p)]?.friends || []).forEach(x => {
+      if (!known.has(x.id)) (found[x.id] ||= { name: x.name, n: 0 }).n++;
+    }));
+    const list = Object.entries(found).sort((a, b) => b[1].n - a[1].n).slice(0, 5);
+    put($('fSug'), list.length ? '<h3>Friend suggestions</h3>' + list.map(([id, x]) => `<div class="fr"><div><b>${esc(x.name)}</b><small>${x.n} mutual friend${x.n > 1 ? 's' : ''}</small></div><button data-add="${esc(id)}">Add friend</button></div>`).join('') : '');
+  }
+
+  async function ping(p, button) {
+    button.disabled = true;
+    try {
+      await db.collection(`pairs/${p.id}/messages`).add({ from: me.uid, text: PING, at: firebase.firestore.FieldValue.serverTimestamp() });
+      button.textContent = '✓';
+    } catch (e) { fail(e); }
+    // বারবার চাপা ঠেকাতে ৩০ সেকেন্ড বন্ধ থাকে
+    setTimeout(() => { button.disabled = false; button.textContent = 'Ping!'; }, 30000);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-f], [data-old], [data-add]');
+    if (!b) return;
+    if (b.dataset.add) { $('code').value = b.dataset.add; return $('send').onclick(); }
+    if (b.dataset.old) return old(b.dataset.old, chatId);
+    const p = pairs.find(x => x.id === b.dataset.id);
+    if (!p) return;
+    if (b.dataset.f === 'chat') { openChat(p); }
+    else if (b.dataset.f === 'ping') ping(p, b);
+    else old(b.dataset.f, p.id);
+  });
+  $('frPlus').onclick = () => { $('addF').hidden = false; };
+  $('fBack').onclick = () => { $('addF').hidden = true; };
+  $('fCopy').onclick = () => navigator.clipboard.writeText($('fId').textContent).then(() => { $('fCopy').textContent = 'Copied'; }, () => prompt('Your ID:', $('fId').textContent));
+  $('fSend').onclick = async () => {
+    let v = $('fCode').value.trim();
+    if (/^focus-\d{4}$/i.test(v)) {
+      const d = await db.doc(`codes/${v.toUpperCase()}`).get().catch(() => null);
+      if (!d?.exists) return alert('No one found with this ID.');
+      v = d.data().uid;
+    }
+    $('code').value = v; await $('send').onclick(); if (!$('code').value) $('fCode').value = ''; };
+  setInterval(render, 1500);
+  setInterval(() => document.body.classList.toggle('friends', $('social').offsetParent !== null), 150);
+})();
+</script>
+<style>
+/* নতুন ব্যবহারকারীর ডিফল্ট ব্যাকগ্রাউন্ড সাদা; নিজের ছবি দিলে সেটাই দেখাবে */
+body:not(.photo):not(.dark) { background:#fff; min-height:100vh; box-sizing:border-box; }
+body.photo #report:not(.page1) .footer { color:#334155; }
+body.dark #report:not(.page1) .footer { color:#cbd5e1; }
+body:not(.photo):not(.dark) .box, body:not(.photo):not(.dark) .subject, body:not(.photo):not(.dark) #report:not(.page1) { border:1px solid #e5e7eb; }
+/* রিপোর্ট কার্ডও অন্য কার্ডের মতো স্বচ্ছ (ছবি সেভ করার কপিতে নয়) */
+body #report:not(.page1) { background:color-mix(in srgb, #fff var(--glass,100%), transparent); backdrop-filter:blur(var(--blur,0px)); -webkit-backdrop-filter:blur(var(--blur,0px)); }
+body.dark #report:not(.page1) { background:color-mix(in srgb, #162235 var(--glass,100%), transparent); color:#f1f5f9; color-scheme:dark; }
+body #report:not(.page1) :is(.stats, .stats div, .card) { background:transparent; }
+body.dark #report:not(.page1) :is(.stats b, th, .r-total) { color:#f1f5f9; }
+</style>
+<script>
+(() => {
+  const at = $('glassLook');
+  if (!at) return;
+  at.insertAdjacentHTML('afterend', `<button class="wide gray" id="themeReset">${data.lang === 'en' ? 'Back to default look (white)' : 'ডিফল্ট চেহারায় ফিরুন (সাদা)'}</button>`);
+  // শুধু চেহারা বদলায়; পড়ার হিসাব আর প্রোফাইল ঠিক থাকে
+  $('themeReset').onclick = () => {
+    if (!confirm(data.lang === 'en' ? 'Remove your background photo and theme settings?' : 'ব্যাকগ্রাউন্ড ছবি ও থিমের পরিবর্তন সরাবেন?')) return;
+    for (const k of ['color', 'style', 'dark', 'tc', 'fw', 'glass', 'blur']) delete data[k];
+    localStorage.removeItem('zixNoteBg');
+    save(); location.reload();
   };
 })();
 </script>
