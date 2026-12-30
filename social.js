@@ -88,6 +88,9 @@ async function sync() {
   const from = dayKey(prevStart);
   profile.prev = Object.entries(data.days).filter(([k]) => k >= from && k < week)
     .reduce((t, [, list]) => t + list.reduce((b, x) => b + x.sec, 0), 0);
+  // বন্ধুদের "আজ মোট" দেখানোর জন্য
+  profile.day = dayKey(new Date());
+  profile.today = (data.days[profile.day] || []).reduce((t, x) => t + x.sec, 0);
   profile.rank = data.rank !== false;
   profile.photo = myThumb();
   // Active দেখাতে আর বন্ধু সাজেশনের জন্য
