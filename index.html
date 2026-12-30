@@ -354,7 +354,7 @@ setInterval(tick, 1000);
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="social.js?v=10"></script>
+<script src="social.js?v=11"></script>
 <style>
 body { background:#0c1a2b; gap:12px; padding:16px 16px 96px; }
 header.top, .page { width:100%; max-width:460px; }
@@ -1459,19 +1459,44 @@ body.dark #pEdit { background:#0b1220; }
 #room .acts #rStart{width:100px;height:100px;margin-top:-11px}
 #room .acts button::after{content:attr(data-l);position:absolute;top:calc(100% + 8px);left:-10px;right:-10px;font-size:14px;font-weight:400;color:#111}
 #room .acts button.on{background:var(--rc);color:#fff}
+#room #rMore { position:absolute; right:16px; top:16px; width:48px; height:48px; border:2px solid #222; border-radius:14px; font-size:26px; padding:0; margin:0; }
+#rPanel { position:absolute; right:16px; top:70px; width:min(300px,88vw); max-height:70vh; overflow-y:auto; z-index:3; background:#fff; border:2px solid #111; border-radius:14px; padding:10px; text-align:left; }
+#rPanel[hidden], #rStep[hidden] { display:none; }
+#room #rPanel button { display:block; width:100%; margin:6px 0; border-radius:10px; text-align:left; }
+#rPanel label { display:flex; gap:10px; margin:8px 0; }
+#room #rPanel input { width:auto; max-width:100%; text-align:left; }
+#room #rPanel input[type=text] { width:100%; border:2px solid #555; }
+#rStep { margin:-12px 0 18px; } #rStep button { margin:0 6px; }
+#rWho { max-width:360px; margin:0 auto; text-align:left; }
 </style>
 <div id="room" hidden>
   <button id="rClose" style="float:left;width:44px">✕</button>
+  <button id="rMore" aria-label="আরও অপশন">⋮</button>
+  <div id="rPanel" hidden></div>
   <div><input id="rSub" placeholder="বিষয়ের নাম" list="rList"><datalist id="rList"></datalist></div>
-  <svg id="rDial" viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" fill="#fff"/><path id="rArc" fill="var(--rc)" opacity=".6"/><circle cx="150" cy="150" r="138" fill="none" stroke="#999" stroke-width="7" stroke-dasharray="1 6.225" opacity=".5"/><g id="rNums" font-size="13" text-anchor="middle" fill="#111827"></g><circle id="rKnob" r="15" fill="var(--rc)"/><text id="rText" x="150" y="165" text-anchor="middle" font-size="44" font-weight="700" fill="#111827"></text></svg>
+  <svg id="rDial" viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" fill="#fff"/><path id="rArc" fill="var(--rc)" opacity=".6"/><circle cx="150" cy="150" r="138" fill="none" stroke="#999" stroke-width="7" stroke-dasharray="1 6.225" opacity=".5"/><defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c98a4b"/><stop offset=".5" stop-color="#8b5327"/><stop offset="1" stop-color="#4f2c13"/></linearGradient>
+<linearGradient id="sand"><stop stop-color="#b97f2c"/><stop offset=".45" stop-color="#f6d27a"/><stop offset="1" stop-color="#a86f22"/></linearGradient>
+<linearGradient id="shine"><stop stop-color="#6fa8c9" stop-opacity=".45"/><stop offset=".25" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#cfe9f7" stop-opacity=".12"/><stop offset="1" stop-color="#4d7f9e" stop-opacity=".45"/></linearGradient></defs>
+<g id="hour" style="display:none"><ellipse cx="150" cy="268" rx="96" ry="7" fill="#000" opacity=".15"/>
+<clipPath id="hg"><path id="hp" d="M88 24H212C222 82 172 112 154 131Q150 136 154 141C172 160 222 190 212 248H88C78 190 128 160 146 141Q150 136 146 131C128 112 78 82 88 24Z"/></clipPath><use href="#hp" fill="#e8f5fc" opacity=".7"/>
+<g clip-path="url(#hg)" fill="url(#sand)"><path id="st"/><path id="sb"/><line id="stream" x1="150" x2="150" y1="134" stroke="#d9a441" stroke-width="3" stroke-dasharray="5 2"/></g>
+<use href="#hp" fill="url(#shine)" stroke="#6b93aa" stroke-width="2"/><path d="M98 34C94 70 114 96 132 112M98 238C96 208 110 186 128 172" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<g fill="url(#wood)"><rect x="68" y="22" width="11" height="228" rx="5"/><rect x="221" y="22" width="11" height="228" rx="5"/><rect x="54" y="4" width="192" height="22" rx="8"/><rect x="54" y="246" width="192" height="22" rx="8"/></g></g>
+<g id="wave" style="display:none"><clipPath id="wc"><circle cx="150" cy="135" r="122"/></clipPath><circle cx="150" cy="135" r="130" fill="var(--card)" stroke="#2b8fe0" stroke-width="4"/>
+<g clip-path="url(#wc)"><path id="w1" fill="#8fd0ff"/><path id="w2" fill="#2b8fe0" opacity=".85"/></g></g>
+<g id="rNums" font-size="13" text-anchor="middle" fill="#111827"></g><circle id="rKnob" r="15" fill="var(--rc)"/><text id="rText" x="150" y="165" text-anchor="middle" font-size="44" font-weight="700" fill="#111827"></text></svg>
+  <div id="rStep" hidden><button data-d="-5">−৫ মিনিট</button><button data-d="5">+৫ মিনিট</button></div>
   <div class="seg"><button id="rTimer">Timer</button><button id="rWatch">Stopwatch</button></div>
   <div class="acts"><button id="rAmb" data-l="Ambient">♪</button><button id="rStart" data-l="Start">▶</button><button id="rDone" data-l="Done">✓</button></div>
+  <section id="rWho"></section>
 </div>
 <script>
 (() => {
   let mode = 'timer', noise, ctx;
   const at = (min, r) => [150 + r * Math.sin(min / 120 * 2 * Math.PI), 150 - r * Math.cos(min / 120 * 2 * Math.PI)];
-  for (let m = 0; m < 120; m += 10) { const [x, y] = at(m, 115); $('rNums').innerHTML += `<text x="${x}" y="${y + 5}">${m}</text>`; }
+  let MAX = data.dialMax || 120, look = data.look || 'round';
+  const marks = () => { let h = ''; for (let m = 0; m < 120; m += 10) { const [x, y] = at(m, 115); h += `<text x="${x}" y="${y + 5}">${m * MAX / 120}</text>`; } $('rNums').innerHTML = h; };
+  marks();
   $('toggle').insertAdjacentHTML('afterend', '<button class="wide gray" id="rOpen" style="float:none">🎯 স্টাডি রুম খুলুন</button>');
 
   const elapsed = () => Math.floor((Date.now() - data.running.start) / 1000);
@@ -1492,8 +1517,8 @@ body.dark #pEdit { background:#0b1220; }
     if (p || mine) mode = p?.target ? 'timer' : 'watch';
     const set = data.pick || 50, sec = (p?.sec || 0) + (mine ? elapsed() : 0);
     const started = mine || !!p, target = p?.target || 0;
-    const left = mode === 'timer' ? (started ? (target - sec) / 60 : set) : sec / 60 % 120;
-    const a = Math.max(0, Math.min(left, 119.99)), [x, y] = at(a, 145);
+    const left = mode === 'timer' ? (started ? (target - sec) / 60 : set) : sec / 60 % MAX;
+    const a = Math.max(0, Math.min(left * 120 / MAX, 119.99)), [x, y] = at(a, 145);
     $('rArc').setAttribute('d', `M150 150V5A145 145 0 ${a > 60 ? 1 : 0} 1 ${x} ${y}Z`);
     $('rKnob').setAttribute('cx', x); $('rKnob').setAttribute('cy', y);
     const t = mode === 'timer' ? Math.max(0, target - sec) : sec;
@@ -1502,13 +1527,32 @@ body.dark #pEdit { background:#0b1220; }
     $('rStart').textContent = mine ? '❚❚' : '▶';
     $('rStart').dataset.l = mine ? 'Pause' : p ? 'Resume' : 'Start';
     $('rSub').readOnly = true;
+    const ratio = mode === 'watch' ? 1 - (sec / 60 % MAX) / MAX : started && target ? Math.max(0, target - sec) / target : 1;
+    paint(Math.min(1, ratio), mine);
+  }
+  function paint(r, run) {
+    const round = look === 'round';
+    for (const el of [$('rDial').firstElementChild, $('rArc'), $('rArc').nextElementSibling, $('rNums'), $('rKnob')]) el.style.display = round ? '' : 'none';
+    $('hour').style.display = look === 'hour' ? '' : 'none'; $('wave').style.display = look === 'wave' ? '' : 'none';
+    $('rText').setAttribute('y', round ? 165 : 298); $('rStep').hidden = round || mode !== 'timer';
+    const t = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : performance.now();
+    if (look === 'hour') {
+      const y = 136 - 94 * r, h = 82 * (1 - r);
+      $('st').setAttribute('d', r > 0 ? `M60 ${y}Q150 ${y + 22 * Math.min(1, r * 3)} 240 ${y}V136H60Z` : '');
+      $('sb').setAttribute('d', h > 0 ? `M60 248V${248 - h * .6}Q150 ${248 - h * 1.5} 240 ${248 - h * .6}V248Z` : '');
+      $('stream').style.display = run && r > 0 ? '' : 'none'; $('stream').setAttribute('y2', 248 - h); $('stream').style.strokeDashoffset = -t / 12;
+    }
+    if (look === 'wave') for (const [id, ph, amp] of [['w1', t / 450, 11], ['w2', 2 - t / 600, 8]]) {
+      let p = 'M20 280'; for (let x = 20; x <= 280; x += 10) p += `L${x} ${260 - 250 * r + amp * Math.sin(x / 32 + ph)}`;
+      $(id).setAttribute('d', p + 'L280 280Z');
+    }
   }
   function drag(e) {
-    if (data.running?.subject === current() || data.round[current()] || mode !== 'timer') return;
+    if (data.running?.subject === current() || data.round[current()] || mode !== 'timer' || look !== 'round') return;
     const b = $('rDial').getBoundingClientRect();
     let a = Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY);
     if (a < 0) a += 2 * Math.PI;
-    data.pick = Math.max(5, Math.round(a / (2 * Math.PI) * 24) * 5); save(); draw();
+    data.pick = Math.max(5, Math.round(a / (2 * Math.PI) * MAX / 5) * 5); save(); draw();
   }
   $('rDial').onpointerdown = e => { $('rDial').setPointerCapture(e.pointerId); drag(e); };
   $('rDial').onpointermove = e => { if (e.buttons) drag(e); };
@@ -1558,7 +1602,61 @@ body.dark #pEdit { background:#0b1220; }
     noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true; noise.connect(ctx.destination); noise.start();
     $('rAmb').className = 'on';
   };
-  setInterval(() => { finish(); if (!$('room').hidden) draw(); }, 500);
+  const P = $('rPanel');
+  function panel(title, items) {
+    P.innerHTML = `<b>${title}</b>`; P.hidden = false;
+    for (const [text, fn] of items) { const b = document.createElement('button'); b.textContent = text; b.onclick = e => { e.stopPropagation(); fn(); }; P.append(b); }
+  }
+  const close = () => P.hidden = true;
+  const clock = n => [n / 3600, n / 60 % 60, n % 60].map(v => pad(Math.floor(v))).join(':');
+  function friendsHtml() {
+    if (typeof pairs === 'undefined' || !me) return '<p>বন্ধুদের দেখতে লগইন করুন।</p>';
+    return pairs.filter(p => p.status === 'accepted').map(p => ({ p, u: users[other(p)] })).filter(x => x.u && isLive(x.u)).map(({ p, u }) => {
+      const n = p.names[other(p)] || u.name || 'Student', sec = Math.max(0, Math.floor((Date.now() - u.studying.start) / 1000));
+      const midnight = new Date().setHours(0, 0, 0, 0);
+      const all = Math.floor(((u.day === dayKey(new Date()) ? Number(u.today) || 0 : 0) + Math.max(0, Date.now() - Math.max(u.studying.start, midnight)) / 1000) / 60);
+      const pic = /^data:image\//.test(u.photo || '') ? `<img src="${esc(u.photo)}" alt="" width="48" height="48" style="border-radius:50%">` : `<span class="av">${esc([...n][0])}</span>`;
+      return `<div class="fr">${pic}<div><b>${esc(n)}</b><small>${esc(u.studying.subject || '')} পড়ছে</small><b>⏱ ${clock(sec)}</b><small>আজ মোট: ${Math.floor(all / 60)} ঘন্টা ${all % 60} মিনিট</small></div></div>`;
+    }).join('') || '<p>এখন কোনো বন্ধু পড়ছে না।</p>';
+  }
+  let studying = false;
+  function todo() {
+    panel('To-Do List', []);
+    for (const box of $('tasks').querySelectorAll('input[data-i]')) {
+      const l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = box.checked; c.onchange = () => { box.click(); };
+      l.append(c, box.nextElementSibling.textContent); P.append(l);
+    }
+    const i = document.createElement('input'); i.type = 'text'; i.placeholder = 'নতুন কাজ লিখুন';
+    const add = document.createElement('button'); add.textContent = 'যোগ করুন';
+    add.onclick = e => { e.stopPropagation(); if (!i.value.trim()) return; $('task').value = i.value; $('addTask').click(); todo(); };
+    P.append(i, add);
+  }
+  const acts = {
+    style: () => panel('Timer style', [['round', 'গোল ঘড়ি'], ['hour', 'বালিঘড়ি'], ['wave', 'Wave']].map(([k, n]) => [n, () => { look = data.look = k; save(); close(); draw(); }])),
+    max: () => panel('Maximum duration of Timer', [60, 120, 180, 360].map(v => [v + ' min', () => { MAX = data.dialMax = v; data.pick = Math.min(data.pick || 50, v); save(); marks(); close(); draw(); }])),
+    todo,
+    studying: () => { panel('Studying', []); P.insertAdjacentHTML('beforeend', friendsHtml()); }
+  };
+  $('rMore').onclick = () => {
+    if (!P.hidden) return close();
+    panel('', [['Timer style', acts.style], ['Maximum duration of Timer', acts.max], ['To-Do List', acts.todo], ['Studying', acts.studying]]);
+  };
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#rPanel, #rMore')) close(); });
+  $('rStep').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b || locked()) return;
+    data.pick = Math.max(5, Math.min(MAX, (data.pick || 50) + Number(b.dataset.d))); save(); draw();
+  };
+  let shown = '';
+  setInterval(() => {
+    finish();
+    if ($('room').hidden) return close();
+    draw();
+    const html = '<h3>এখন পড়ছে</h3>' + friendsHtml();
+    if (html !== shown) $('rWho').innerHTML = shown = html;
+  }, 500);
+  (function flow() { if (!$('room').hidden && look !== 'round' && data.running?.subject === current()) draw(); setTimeout(flow, 60); })();
 })();
 </script>
 <style>
