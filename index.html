@@ -244,7 +244,7 @@ function render() {
   }).join('');
 
   $('report').innerHTML = `
-    <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>Zix Note</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>FocusNest</h1><small>Study Report</small></div><small>${dateText}</small></div>
     <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
     <div class="r-exam"><span>EXAM · ${data.level} · ${esc(data.exam || '—')}${data.examDate ? ' · ' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
     <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
@@ -252,7 +252,7 @@ function render() {
     <div class="r-goal"><div><span>Goal ${goalText} · Studied ${duration(total)}</span><b>${done >= 100 ? 'Completed' : 'Not completed'} (${done}%)</b></div><div class="r-bar"><i style="width:${done}%;background:#f59e0b"></i></div></div>
     <div id="list">${total ? `<div class="r-chart">${pie(totals, colors)}<div class="r-legend">${summary}<div class="r-sum"><span>মোট সময়</span><span>${duration(total)} · 100%</span></div></div></div>` : ''}${cards || 'আজ এখনো কোনো পড়া যোগ হয়নি।'}</div>
     ${today().length ? `<div class="todo"><b>To-do (${today().filter(t => t.done).length}/${today().length})</b>${today().map(t => `<div>${t.done ? '✅' : '⬜'} ${esc(t.text)}</div>`).join('')}</div>` : ''}
-    <div class="footer">Zix Note • Created by Musfiq<br>Generated: ${now.toLocaleString('en-US')}</div>`;
+    <div class="footer">FocusNest • Created by Musfiq Kazi<br>Generated: ${now.toLocaleString('en-US')}</div>`;
 }
 
 // সময় ঘড়ি থেকে হিসাব হয়, তাই স্ক্রিন বন্ধ থাকলেও ঠিক থাকবে
@@ -375,7 +375,7 @@ nav button.on { color:#fff; background:#0f766e; }
     page[id].className = 'page';
     document.body.insertBefore(page[id], $('modal'));
   });
-  document.body.insertAdjacentHTML('afterbegin', '<header class="top">Zix Note</header>');
+  document.body.insertAdjacentHTML('afterbegin', '<header class="top">FocusNest</header>');
   const box = (to, ...nodes) => {
     const d = document.createElement('div');
     d.className = 'box';
@@ -622,7 +622,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
   const goal = card('লক্ষ্য ও পরীক্ষা', [['goal', 'দৈনিক লক্ষ্য (ঘণ্টা)'], ['exam', 'পরীক্ষার নাম'], ['examDate', 'পরীক্ষার তারিখ']]);
   const note = document.createElement('p');
   note.className = 'p-note';
-  note.textContent = 'Zix Note • Created by Musfiq';
+  note.textContent = 'FocusNest • Created by Musfiq Kazi';
   const icon = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
   const item = (id, path, title, sub, extra = '') =>
     `<button class="p-item" id="${id}">${icon(path)}<span>${title}<small>${sub}</small></span>${extra}</button>`;
@@ -683,7 +683,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
   $('sShare').onclick = async () => {
     const url = location.href.split(/[?#]/)[0];
     try {
-      if (navigator.share) await navigator.share({ title: 'Zix Note', url });
+      if (navigator.share) await navigator.share({ title: 'FocusNest', url });
       else { await navigator.clipboard.writeText(url); alert('লিংক কপি হয়েছে।'); }
     } catch (err) {}
   };
@@ -1085,7 +1085,7 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.textAlign = 'center'; x.fillStyle = '#0f172a';
     x.font = 'bold 56px sans-serif';
-    x.fillText(`Zix Note • ${date().toLocaleDateString('en-GB')}`, 540, 110);
+    x.fillText(`FocusNest • ${date().toLocaleDateString('en-GB')}`, 540, 110);
     x.fillText(duration(total), 540, 475);
     let a = -Math.PI / 2;
     x.lineWidth = 130;
@@ -1334,7 +1334,7 @@ body.dark #pEdit { background:#0b1220; }
     c.width = 800; c.height = 760 + subjects.length * 46;
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#0f172a'; x.textAlign = 'center';
-    x.font = 'bold 40px sans-serif'; x.fillText(`Zix Note • ${p.title}`, 400, 70);
+    x.font = 'bold 40px sans-serif'; x.fillText(`FocusNest • ${p.title}`, 400, 70);
     x.font = '28px sans-serif'; x.fillText(p.range, 400, 115);
     subjects.forEach(([name, sec], i) => {
       const y = 175 + i * 46;
@@ -1764,7 +1764,7 @@ body #addF #fSend { width:100%; margin-top:12px; padding:15px; }
       data.lastPing = d.id; save();
       const body = `${p.names[m.from] || 'বন্ধু'} আপনাকে পড়তে ডাকছে!`;
       navigator.vibrate?.(400);
-      if (window.Notification?.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Zix Note', { body, icon: 'icon-192-v2.png' }));
+      if (window.Notification?.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('FocusNest', { body, icon: 'icon-192-v2.png' }));
       else alert(body);
     }, () => { delete listening[p.id]; });
   }
