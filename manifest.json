@@ -1,6 +1,6 @@
 {
-  "name": "Zix Note",
-  "short_name": "Zix Note",
+  "name": "Focus Nest",
+  "short_name": "Focus Nest",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
