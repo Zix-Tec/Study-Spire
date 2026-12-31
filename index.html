@@ -168,7 +168,8 @@ const fields = ['level', 'name', 'goal', 'exam', 'examDate'];
 let data = { level: 'HSC', todos: {}, name: '', goal: 1, exam: '', examDate: '', days: {}, running: null };
 try { Object.assign(data, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 
-const save = () => { window.settle?.(); localStorage.setItem(KEY, JSON.stringify(data)); };
+// অনলাইনের ডাটা বসানো বা ডিভাইস খালি করার পর রিলোড না হওয়া পর্যন্ত কিছু লেখা যাবে না
+const save = () => { if (window.fnLeaving) return; window.settle?.(); localStorage.setItem(KEY, JSON.stringify(data)); };
 const pad = n => String(n).padStart(2, '0');
 // data.roll ঘণ্টার আগ পর্যন্ত আগের দিন ধরা হয়
 const dayKey = t => { const d = new Date(t - (data.roll || 0) * 3600000); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -425,7 +426,7 @@ setInterval(tick, 1000);
   addEventListener('pagehide', beat);
 })();
 </script>
-<script src="social.js?v=25"></script>
+<script src="social.js?v=26"></script>
 <style>
 body { background:#0c1a2b; gap:12px; padding:16px 16px 96px; }
 header.top, .page { width:100%; max-width:460px; }
@@ -759,6 +760,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
       if (!d || !d.days || !Object.values(d.days).every(Array.isArray)) throw 0;
       if (!['SSC', 'HSC', 'Admission'].includes(d.level)) d.level = 'HSC';
       if (!confirm('এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?')) return;
+      window.fnLeaving = true;
       localStorage.setItem(KEY, JSON.stringify(d));
       (sessionStorage.setItem('fnAuto', '1'), location.reload());
     } catch (err) {
@@ -2201,7 +2203,10 @@ body.dark #report:not(.page1) :is(.stats b, th, .r-total) { color:#f1f5f9; }
     el('gateBtn').disabled = true; say('');
     try {
       if (signup) {
-        data.name = name; save();
+        data.name = name;
+        // নতুন অ্যাকাউন্টে সাইনআপের সাথেসাথেই ৫টা বিষয়
+        if (!data.subjects?.length) data.subjects = ['Bangla', 'English', 'ICT', 'Physics', 'Chemistry'];
+        save(); render();
         const r = await firebase.auth().createUserWithEmailAndPassword(email, pass);
         await r.user.updateProfile({ displayName: name });
       } else await firebase.auth().signInWithEmailAndPassword(email, pass);
