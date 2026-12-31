@@ -425,7 +425,7 @@ setInterval(tick, 1000);
   addEventListener('pagehide', beat);
 })();
 </script>
-<script src="social.js?v=20"></script>
+<script src="social.js?v=25"></script>
 <style>
 body { background:#0c1a2b; gap:12px; padding:16px 16px 96px; }
 header.top, .page { width:100%; max-width:460px; }
@@ -1999,7 +1999,7 @@ body #addF .fr button.soft { background:none; color:#111827; border:2px solid #1
     shortId();
     const n = friends.filter(live).length;
     put($('frBanner'), `${n} ${n === 1 ? 'friend is' : 'friends are'} focusing right now`);
-    const active = p => Date.now() - (users[other(p)]?.seen || 0) * 60000 < 360000;
+    const active = p => Date.now() - (users[other(p)]?.seen || 0) * 60000 < 960000;
     put($('frList'), friends.map(p => row(p,
       live(p) ? `Focusing · ${Math.max(0, Math.floor((Date.now() - users[other(p)].studying.start) / 60000))} min` : active(p) ? 'Active' : 'Offline',
       btn('chat', p, ICON, 'ring') + btn('ping', p, 'Ping!'), live(p) || active(p))).join('') || '<p>Tap + to add a friend.</p>');
@@ -2386,5 +2386,7 @@ body:not(.dark) nav::before { background:linear-gradient(180deg,#f1eeff,#e7e2ff)
   move();
 })();
 </script>
+<style>/* কাজ ট্যাবে পরিকল্পনা ও কাজের তালিকা লুকানো; টাইমারের To-Do List-এ আগের মতোই থাকবে */
+body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act { display:none !important; }</style>
 </body>
 </html>
