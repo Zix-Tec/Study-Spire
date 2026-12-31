@@ -268,7 +268,7 @@ return `<div class="card" style="border-color:${line};background:${bg}">
   $('report').innerHTML = `
     <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>FocusNest</h1><small>Study Report</small></div><small>${dateText}</small></div>
     <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
-    <div class="r-exam"><span>EXAM · ${data.level} · ${esc(data.exam || '—')}${data.examDate ? ' · ' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
+    <div class="r-exam"><span><span class="e1">EXAM</span> · <span class="e2">${data.level} ${esc(data.exam || '—')}</span>${data.examDate ? '<br><span class="e3">' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span>' : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
     <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
     <div class="r-day"><span>${dateText}</span><span>${duration(total)}</span></div>
     <div class="r-goal"><div><span>Goal ${goalText} · Studied ${duration(total)}</span><b>${done >= 100 ? 'Completed' : 'Not completed'} (${done}%)</b></div><div class="r-bar"><i style="width:${done}%;background:#f59e0b"></i></div></div>
@@ -2394,39 +2394,70 @@ body:not(.dark) nav::before { background:linear-gradient(180deg,#f1eeff,#e7e2ff)
 <style>/* কাজ ট্যাবে পরিকল্পনা ও কাজের তালিকা লুকানো; টাইমারের To-Do List-এ আগের মতোই থাকবে */
 body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act { display:none !important; }</style>
 <style>
-#lbRound { position:fixed; position:absolute; top:12px; right:16px; width:58px; height:58px; padding:0; border-radius:50%; border:3px solid #2196f3; background:#fff; font-size:26px; box-shadow:0 4px 12px rgba(0,0,0,.22); z-index:4; }
+#lbRound { position:absolute; top:10px; right:16px; width:auto; margin:0; padding:0; border:0; background:none !important; box-shadow:none !important; display:flex; flex-direction:column; align-items:center; gap:3px; z-index:4; color:#0f172a; font-size:12px; font-weight:700; }
+#lbRound i { width:58px; height:58px; border-radius:50%; border:3px solid #2196f3; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.22); display:flex; align-items:center; justify-content:center; }
+body.dark #lbRound { color:#f1f5f9; }
 #lbRound[hidden] { display:none; }
 #todo #lbOpen { display:none; }
-#chCard, .fc { border-radius:20px; padding:16px; background:#fff; color:#0f172a; box-shadow:0 3px 14px rgba(0,0,0,.18); display:flex; flex-direction:column; gap:12px; }
-.ch-row { display:flex; gap:12px; align-items:center; }
-.ch-av { flex:none; width:64px; height:64px; border-radius:50%; background:#4f35d2; color:#fff; font-size:28px; font-weight:700; display:flex; align-items:center; justify-content:center; object-fit:cover; }
+#chCard, .fc { border-radius:20px; padding:16px; background:#fff; color:#0f172a; box-shadow:0 3px 14px rgba(0,0,0,.18); display:flex; flex-direction:column; gap:14px; }
+.fc { border-radius:18px; padding:14px; gap:10px; }
+#chCard svg, .fc svg, #dayCard .d-btns svg { flex:none; display:inline-block; vertical-align:middle; }
+.ch-row { display:flex; gap:14px; align-items:center; } .fc .ch-row { gap:10px; }
 .ch-row > div { flex:1; min-width:0; overflow-wrap:anywhere; }
-#chBio { width:100%; margin-top:6px; background:#fff; color:#0f172a; border:2px solid #111; border-radius:14px; }
-.ch-sub { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #9ca3af; }
+.ch-av { flex:none; width:92px; height:92px; border-radius:50%; background:#4f35d2; color:#fff; font-size:42px; font-weight:700; display:flex; align-items:center; justify-content:center; object-fit:cover; box-shadow:0 0 8px rgba(0,0,0,.35); }
+.fc .ch-av { width:44px; height:44px; font-size:18px; box-shadow:none; background:#0f766e; }
+#chName { font-size:18px; font-variant:small-caps; }
+.ch-bio { display:flex; align-items:center; gap:4px; border:2px solid #111; border-radius:14px; padding:0 8px; height:44px; margin-top:8px; }
+#chCard #chBio { flex:1; min-width:0; border:0; padding:0; background:transparent; color:#0f172a; font-size:12px; }
+.ch-sub { display:flex; min-height:34px; align-items:center; border-bottom:1px solid #9ca3af; font-size:14px; } .ch-sub span:first-child { width:200px; overflow-wrap:anywhere; }
+.ch-box { border-radius:16px; padding:14px; background:#f8f9fb; border:1px solid #d1d5db; box-shadow:inset 0 0 8px rgba(0,0,0,.12); display:flex; flex-direction:column; gap:10px; font-size:15px; }
 .ch-bar { padding:8px 14px; border-radius:22px; border:1px solid #cbd5e1; font-size:14px; }
-.ch-btns { display:flex; gap:10px; }
-.ch-btns button, .fc button { background:#fff; color:#0f172a; border:1px solid #e5e7eb; box-shadow:0 3px 8px rgba(0,0,0,.18); }
-.ch-btns .dark { margin-left:auto; background:#111; color:#fff; }
+.ch-btns { display:flex; align-items:center; gap:14px; }
+#chCard .ch-btns button { height:44px; padding:0 18px; border-radius:16px; border:1px solid #e5e7eb; background:#fff; color:#0f172a; box-shadow:0 3px 8px rgba(0,0,0,.18); font-weight:400; font-size:15px; }
+#chCard .ch-btns .dark { margin-left:auto; border:0; border-radius:12px; background:#111; color:#fff; font-weight:700; }
+.ic { width:44px; height:44px; padding:0; margin:0; border:0; background:transparent !important; box-shadow:none !important; color:#111; }
+.fmenu { position:absolute; right:0; top:44px; z-index:5; width:170px; padding-bottom:8px; border:2px solid #000; border-radius:14px; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.25); display:flex; flex-direction:column; }
+.fmenu[hidden] { display:none; }
+.fmenu button { background:#fff; color:#000; height:44px; padding:0 14px; text-align:left; font-size:15px; }
+#chFriends h2 { margin:0; font-size:17px; }
+#todoExtra .r-exam { margin:0 0 4px; padding:12px 14px; border-radius:14px; font-size:13px; font-weight:400; align-items:center; }
+#todoExtra .r-exam .e1 { color:#7e22ce; } #todoExtra .r-exam .e2 { color:#1d4ed8; } #todoExtra .r-exam .e3 { color:#0f766e; }
+#todoExtra .r-exam b { color:#be123c; }
+#dayCard { border-radius:24px; }
+#dayCard .d-btns svg { width:20px; height:20px; margin:0; }
+#dayCard .d-btns button { flex:1 1 0; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:8px; }
 </style>
 <script>
 (() => {
   const L = (bn, en) => data.lang === 'en' ? en : bn;
   const dayCard = $('dayCard');
   if (!dayCard) return;
-  dayCard.insertAdjacentHTML('afterend', `<div id="chCard"><div class="ch-row"><span id="chAv"></span><div><b id="chName"></b><input id="chBio" maxlength="60"></div></div><div id="chBody"></div></div><div id="chFriends" style="display:flex;flex-direction:column;gap:12px"></div>`);
-  document.body.insertAdjacentHTML('beforeend', '<button id="lbRound" aria-label="Leaderboard" hidden>📊</button>');
+  dayCard.insertAdjacentHTML('afterend', `<div id="chCard"><div class="ch-row"><span id="chAv"></span><div><b id="chName"></b><label class="ch-bio"><input id="chBio" maxlength="60"><svg width="16" height="16" viewBox="0 0 24 24" fill="#111" aria-hidden="true"><path d="M3 17.5V21h3.5L17 10.5 13.5 7z"/></svg></label></div></div><div id="chBody"></div></div><div id="chFriends" style="display:flex;flex-direction:column;gap:12px"></div>`);
+  document.body.insertAdjacentHTML('beforeend', '<button id="lbRound" hidden><i><svg width="28" height="28" viewBox="0 0 30 30" fill="#2196f3" aria-hidden="true"><rect x="2" y="11" width="7" height="17" rx="2"/><rect x="11.5" y="2" width="7" height="26" rx="2"/><rect x="21" y="15" width="7" height="13" rx="2"/></svg></i><span></span></button>');
   $('lbRound').onclick = () => $('lbOpen')?.click();
   const sum = c => Object.entries(data.days).filter(([k]) => k >= c.from && k <= c.to).reduce((t, [, l]) => t + l.reduce((a, s) => a + s.sec, 0), 0);
-  const nice = k => new Date(k + 'T00:00').toLocaleDateString(L('bn-BD', 'en-GB'), { day: 'numeric', month: 'short' });
+  const nice = k => new Date(k + 'T00:00').toLocaleDateString(L('bn-BD', 'en-US'), { day: 'numeric', month: 'short' });
+  const short = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return (h ? h + 'h ' : '') + m + 'min'; };
+  const icon = (d, size = 22, fill = 'currentColor', stroke = 'none') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const PEN = '<path d="M3 17.5V21h3.5L17 10.5 13.5 7zM15 5.5 18.5 9l2-2L17 3.5z"/>';
+  const NET = '<path d="M6 12l12-7M6 12l12 7"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/>';
+  const HEART = '<path d="M12 20C4 14 3 11 3 8.5a4.5 4.5 0 019-1 4.5 4.5 0 019 1c0 2.500-1 5.500-9 11.500z"/>';
+  $('dPen').innerHTML = L('এডিট', 'Edit');
+  $('dShare').innerHTML = icon(NET, 20, '#fff', '#fff') + L('শেয়ার', 'Share');
   const bar = (sec, c) => {
     const p = Math.min(100, Math.floor(sec / (c.h * 36)));
-    return `<div class="ch-bar" style="background:linear-gradient(90deg,#7cc0fa ${p}%,#fff ${p}%)"><b>${p}% ${L('অর্জিত', 'achieved')}</b> (${duration(Math.max(0, c.h * 3600 - sec))} ${L('বাকি', 'left')})</div>`;
+    return `<div class="ch-bar" style="background:linear-gradient(90deg,#7cc0fa ${p}%,#fff ${p}%)"><b>${p}% ${L('অর্জিত', 'achieved')}</b> (${short(Math.max(0, c.h * 3600 - sec))} ${L('বাকি', 'left')})</div>`;
   };
   const title = c => `${c.h}h (${nice(c.from)} - ${nice(c.to)})`;
   const set = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
   const draw = () => {
     const tab = $('todo').classList.contains('on');
     $('lbRound').hidden = !tab || !$('gate').hidden;
+    $('lbRound').querySelector('span').textContent = L('লিডারবোর্ড', 'Leaderboard');
+    // বাটনের জন্য শিরোনামে জায়গা রাখা, যাতে নিচের কার্ডে না লাগে
+    document.querySelector('header.top').style.minHeight = tab ? '86px' : '';
+    $('todo').parentNode && (document.querySelector('header.top').style.display = tab ? 'flex' : '');
+    document.querySelector('header.top').style.alignItems = tab ? 'center' : '';
     if (!tab) return;
     const name = data.name || L('আপনার নাম', 'Your name'), photo = localStorage.getItem('zixNotePhoto');
     set($('chAv'), photo ? `<img class="ch-av" src="${esc(photo)}" alt="">` : `<span class="ch-av">${esc([...name][0])}</span>`);
@@ -2436,17 +2467,20 @@ body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act 
     const m = new Map();
     (data.days[dayKey(new Date())] || []).forEach(s => m.set(s.subject, (m.get(s.subject) || 0) + s.sec));
     const c = data.challenge;
-    set($('chBody'), [...m].map(([n, s]) => `<div class="ch-sub"><span>${esc(n)}</span><span>${duration(s)}</span></div>`).join('')
-      + (c ? `<p style="margin:12px 0 6px">🚩 ${title(c)} <button data-ch="edit" style="padding:4px 10px" aria-label="${L('চ্যালেঞ্জ এডিট', 'Edit challenge')}">✏️</button></p>${bar(sum(c), c)}` : '')
-      + `<div class="ch-btns" style="margin-top:12px"><button data-ch="edit">+ ${L('চ্যালেঞ্জ', 'Challenge')}</button><button data-ch="closed">${L('বন্ধ', 'Closed')}</button><button class="dark" data-ch="share">${L('শেয়ার', 'Share')}</button></div>`);
+    set($('chBody'), `<div>${[...m].map(([n, s]) => `<div class="ch-sub"><span>${esc(n)}</span><span>: ${short(s)}</span></div>`).join('')}</div>`
+      + (c ? `<div class="ch-box"><div class="ch-row" style="gap:8px">${icon('<path d="M4 3h2v19H4zM6 3h14v12H6z"/>', 22, '#2196f3')}<div>${title(c)}</div><button class="ic" data-ch="edit" aria-label="${L('চ্যালেঞ্জ এডিট', 'Edit challenge')}">${icon(PEN, 24)}</button></div>${bar(sum(c), c)}</div>` : '')
+      + `<div class="ch-btns" style="margin-top:14px"><button data-ch="edit">+ ${L('চ্যালেঞ্জ', 'Challenge')}</button><button data-ch="closed">${L('বন্ধ', 'Closed')}</button><button class="dark" data-ch="share">${icon(NET, 20, '#fff', '#fff')} ${L('শেয়ার', 'Share')}</button></div>`);
     const friends = typeof pairs === 'undefined' ? [] : pairs.filter(p => p.status === 'accepted');
-    set($('chFriends'), friends.map(p => {
+    const cards = friends.map((p, i) => {
       const u = users[other(p)];
-      return u?.ch ? `<div class="fc"><div class="ch-row"><span class="ch-av">${esc([...(u.name || 'F')][0])}</span><div><b>${esc(u.name)}</b><br><i>${esc(u.bio || '')}</i><br><small>${esc(title(u.ch))}</small></div><button data-ch="more" data-id="${esc(p.id)}">⋮</button></div>${bar(Number(u.ch.sec) || 0, { h: Number(u.ch.h) || 1 })}<div class="ch-btns" hidden><button data-ch="remove" data-id="${esc(p.id)}">${L('আনফ্রেন্ড', 'Unfriend')}</button><button data-ch="report" data-id="${esc(p.id)}">${L('রিপোর্ট', 'Report')}</button></div></div>` : '';
-    }).join(''));
+      if (!u?.ch) return '';
+      const id = esc(p.id);
+      return `<div class="fc"><div class="ch-row"><span class="ch-av" style="background:${i % 2 ? '#c2410c' : '#0f766e'}">${esc([...(u.name || 'F')][0])}</span><div><b>${esc(u.name)}</b><br><i style="color:#4f35d2;font-size:13px">${esc(u.bio || '')}</i><br><small>${Number(u.ch.h)}h ${L('চ্যালেঞ্জ', 'challenge')} · ${esc(nice(u.ch.from))} - ${esc(nice(u.ch.to))}</small></div><span style="position:relative;align-self:flex-start"><button class="ic" data-ch="more" aria-label="${L('আরও অপশন', 'More options')}">⋮</button><div class="fmenu" hidden><button class="ic" data-ch="more" style="align-self:flex-end;width:44px">×</button><button data-ch="remove" data-id="${id}">${L('আনফ্রেন্ড', 'Unfriend')}</button><button data-ch="report" data-id="${id}">⚠ ${L('রিপোর্ট', 'Report')}</button></div></span></div>${bar(Number(u.ch.sec) || 0, { h: Number(u.ch.h) || 1 })}<div style="display:flex;justify-content:space-around"><button class="ic" data-ch="like" data-id="${id}" aria-label="Like">${icon(HEART, 26, 'none', '#2196f3')}</button><button class="ic" data-ch="fshare" data-id="${id}" aria-label="Share">${icon(NET, 26, 'none', '#2196f3')}</button></div></div>`;
+    }).join('');
+    set($('chFriends'), cards ? `<h2>${L('বন্ধুদের চ্যালেঞ্জ', 'Friends’ Challenges')}</h2>${cards}` : '');
   };
   $('chBio').oninput = e => { data.bio = e.target.value; save(); };
-  $('todo').addEventListener('click', e => {
+  $('todo').addEventListener('click', async e => {
     const b = e.target.closest('[data-ch]');
     if (!b) return;
     const act = b.dataset.ch, c = data.challenge;
@@ -2466,7 +2500,19 @@ body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act 
       if (navigator.share) navigator.share({ text }).catch(() => {});
       else navigator.clipboard.writeText(text).then(() => alert(L('কপি হয়েছে।', 'Copied.')));
     } else if (act === 'more') {
-      const m = b.closest('.fc').querySelector('.ch-btns'); m.hidden = !m.hidden;
+      const m = b.closest('.fc').querySelector('.fmenu'); m.hidden = !m.hidden;
+    } else if (act === 'like') {
+      // লাইক বন্ধুর কাছে চ্যাটের মেসেজ হিসেবে যায়
+      b.disabled = true;
+      try {
+        await db.collection(`pairs/${b.dataset.id}/messages`).add({ from: me.uid, text: '❤️', at: firebase.firestore.FieldValue.serverTimestamp() });
+        b.querySelector('svg').setAttribute('fill', '#2196f3');
+      } catch (err) { fail(err); b.disabled = false; }
+      return;
+    } else if (act === 'fshare') {
+      const u = users[other(pairs.find(p => p.id === b.dataset.id))], text = `${u.name}: ${u.ch.h}h ${L('চ্যালেঞ্জ', 'challenge')}, ${short(u.ch.sec || 0)}`;
+      if (navigator.share) navigator.share({ text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => alert(L('কপি হয়েছে।', 'Copied.')));
     } else $('friends').querySelector(`[data-act="${act}"][data-id="${b.dataset.id}"]`)?.click();
     draw();
   });
