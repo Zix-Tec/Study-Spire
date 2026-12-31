@@ -2524,6 +2524,9 @@ body.dark #lbRound { color:#f1f5f9; }
 </script>
 <style>
 /* ডার্ক মোড ও কাস্টম থিমে লেখা স্পষ্ট রাখা */
+/* নিচের ট্যাব সবসময় ভরাট, যাতে পেছনের লেখা ভেসে না ওঠে */
+html body nav { background:#fff !important; }
+html body.dark nav { background:#162235 !important; }
 body #report .card, body #report .card :is(th, td:not([style]), .r-total, .r-total span:first-child) { color:#1f2937 !important; text-shadow:none; }
 body #report .card th { color:#4b5563 !important; }
 body.dark #report:not(.page1) .r-ch { color:#cbd5e1 !important; }
