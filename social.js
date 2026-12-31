@@ -112,9 +112,13 @@ async function sync() {
     if (!document.hidden) profile.seen = Math.floor(Date.now() / 900000) * 15;
     profile.friends = pairs.filter(p => p.status === 'accepted').slice(0, 50).map(p => ({ id: other(p), name: p.names[other(p)] || 'Student' }));
   }
-  if (JSON.stringify(profile) !== lastSync) {
-    await db.doc(`users/${me.uid}`).set(profile);
-    lastSync = JSON.stringify(profile);
+  if (JSON.stringify([profile, data.bio, data.challenge]) !== lastSync) {
+    const c = data.challenge, extra = { bio: String(data.bio || '').slice(0, 60) };
+    if (c && data.share !== false) extra.ch = { h: c.h, from: c.from, to: c.to, sec: Object.entries(data.days)
+      .filter(([k]) => k >= c.from && k <= c.to).reduce((t, [, l]) => t + l.reduce((a, x) => a + (x.live ? 0 : x.sec), 0), 0) };
+    // Rules নতুন ঘর না মানলে আগের মতোই সেভ হবে
+    await db.doc(`users/${me.uid}`).set({ ...profile, ...extra }).catch(() => db.doc(`users/${me.uid}`).set(profile));
+    lastSync = JSON.stringify([profile, data.bio, data.challenge]);
   }
 }
 
