@@ -943,7 +943,11 @@ html body #me #gear { position:absolute; top:-60px; right:0; width:44px; height:
   // সেটিংস খোলা থাকলে ওপরে "Setting" দেখাবে
   document.addEventListener('click', () => setTimeout(() => {
     const title = document.querySelector('header.top');
-    if (title) title.textContent = me.classList.contains('sets') && me.offsetParent ? 'Setting' : $('home')?.classList.contains('on') ? 'Timer' : 'FocusNest';
+    if (title) {
+      const L = (bn, en) => data.lang === 'en' ? en : bn;
+      title.textContent = me.classList.contains('sets') && me.offsetParent ? L('সেটিংস', 'Settings')
+        : me.offsetParent ? L('প্রোফাইল', 'Profile') : $('home')?.classList.contains('on') ? L('টাইমার', 'Timer') : 'FocusNest';
+    }
   }));
   $('gear').onclick = () => {
     const open = me.classList.toggle('sets');
