@@ -1557,7 +1557,7 @@ body.dark #pEdit { background:#0b1220; }
 <g fill="url(#wood)"><rect x="68" y="22" width="11" height="228" rx="5"/><rect x="221" y="22" width="11" height="228" rx="5"/><rect x="54" y="4" width="192" height="22" rx="8"/><rect x="54" y="246" width="192" height="22" rx="8"/></g></g>
 <g id="wave" style="display:none"><clipPath id="wc"><circle cx="150" cy="135" r="122"/></clipPath><circle cx="150" cy="135" r="130" fill="var(--card)" stroke="#2b8fe0" stroke-width="4"/>
 <g clip-path="url(#wc)"><path id="w1" fill="#8fd0ff"/><path id="w2" fill="#2b8fe0" opacity=".85"/></g></g>
-<g id="rNums" font-size="13" text-anchor="middle" fill="#111827"></g><circle id="rKnob" r="15" fill="var(--rc)"/><text id="rText" x="150" y="165" text-anchor="middle" font-size="44" font-weight="700" fill="#111827"></text></svg>
+<g id="rNums" font-size="13" text-anchor="middle" fill="#111827"></g><circle id="rKnob" r="15" fill="var(--rc)"/><text id="rText" x="150" y="165" text-anchor="middle" font-size="40" font-weight="700" fill="#111827"></text></svg>
   <div id="rStep" hidden><button data-d="-5">−৫ মিনিট</button><button data-d="5">+৫ মিনিট</button></div>
   <div class="seg"><button id="rTimer">Timer</button><button id="rWatch">Stopwatch</button></div>
   <div class="acts"><button id="rAmb" data-l="Ambient">♪</button><button id="rStart" data-l="Start">▶</button><button id="rDone" data-l="Done">✓</button></div>
@@ -1594,7 +1594,8 @@ body.dark #pEdit { background:#0b1220; }
     $('rArc').setAttribute('d', `M150 150V5A145 145 0 ${a > 60 ? 1 : 0} 1 ${x} ${y}Z`);
     $('rKnob').setAttribute('cx', x); $('rKnob').setAttribute('cy', y);
     const t = mode === 'timer' ? Math.max(0, target - sec) : sec;
-    $('rText').textContent = started || mode === 'watch' ? `${pad(Math.floor(t / 60))}:${pad(t % 60)}` : set + 'min';
+    const show = started || mode === 'watch' ? t : set * 60;
+    $('rText').textContent = [show / 3600, show % 3600 / 60, show % 60].map(v => pad(Math.floor(v))).join(':');
     $('rTimer').className = mode === 'timer' ? 'on' : ''; $('rWatch').className = mode === 'watch' ? 'on' : '';
     $('rStart').textContent = mine ? '❚❚' : '▶';
     $('rStart').dataset.l = mine ? 'Pause' : p ? 'Resume' : 'Start';
@@ -1840,7 +1841,7 @@ body.photo:not(.dark) small, body.photo:not(.dark) .p-stats div, body.photo:not(
 })();
 </script>
 <style>
-body[data-tc] :is(header.top, h3, h4, b, small, span, label, td, th, li, .p-item, .subject .go, .stats div, .p-stats div, .p-seg button, nav button:not(.on), #timer, #rSub, #room .acts button::after):not(#splash *, .p-head *, #report *, #gate *, #lb *) { color:var(--tc) !important; }
+body[data-tc] :is(header.top, h3, h4, b, small, span, label, td, th, li, .p-item, .subject .go, .stats div, .p-stats div, .p-seg button, nav button:not(.on), #timer, #rSub, #room .acts button::after):not(#splash *, .p-head *, #report *, #gate *, #lb *, #todoExtra *, .ch-bar, .ch-bar *, .fmenu *) { color:var(--tc) !important; }
 body[data-tc] #room .acts button::after { color:var(--tc) !important; }
 body[data-tc] :is(#rNums, #rText) { fill:var(--tc); }
 body[data-tc][data-ts=card] #timer { color:#fff !important; }
@@ -2521,6 +2522,21 @@ body.dark #lbRound { color:#f1f5f9; }
   draw();
 })();
 </script>
+<style>
+/* ডার্ক মোড ও কাস্টম থিমে লেখা স্পষ্ট রাখা */
+body #report .card, body #report .card :is(th, td:not([style]), .r-total, .r-total span:first-child) { color:#1f2937 !important; text-shadow:none; }
+body #report .card th { color:#4b5563 !important; }
+body.dark #report:not(.page1) .r-ch { color:#cbd5e1 !important; }
+body.dark #report:not(.page1) .stats div { color:#cbd5e1; }
+body #chCard, body .fc { background:color-mix(in srgb, #fff var(--glass,100%), transparent); }
+body.dark #chCard, body.dark .fc { background:color-mix(in srgb, #162235 var(--glass,100%), transparent); color:#f1f5f9; }
+body.dark .ch-box { background:#1e2d44; border-color:#2b4562; }
+body.dark .ch-bio { border-color:#64748b; } body.dark #chCard #chBio { background:transparent; color:#f1f5f9; }
+body.dark .ch-bio svg { fill:#f1f5f9; }
+body.dark .ic { color:#f1f5f9; }
+body .ch-bar { color:#0f172a; }
+body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
+</style>
 <script>
 /* অ্যাপের ভাষা সব জায়গায় একই রাখা; ব্যবহারকারীর নিজের লেখা বদলায় না */
 (() => {
