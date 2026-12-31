@@ -426,7 +426,7 @@ setInterval(tick, 1000);
   addEventListener('pagehide', beat);
 })();
 </script>
-<script src="social.js?v=26"></script>
+<script src="social.js?v=27"></script>
 <style>
 body { background:#0c1a2b; gap:12px; padding:16px 16px 96px; }
 header.top, .page { width:100%; max-width:460px; }
@@ -492,7 +492,7 @@ nav button.on { color:#fff; background:#0f766e; }
   const show = id => {
     tabs.forEach(([t]) => page[t].classList.toggle('on', t === id));
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
-    document.querySelector('header.top').textContent = id === 'home' ? 'Timer' : 'FocusNest';
+    document.querySelector('header.top').textContent = id === 'home' ? (data.lang === 'en' ? 'Timer' : 'টাইমার') : id === 'me' ? (data.lang === 'en' ? 'Profile' : 'প্রোফাইল') : 'FocusNest';
     scrollTo(0, 0);
   };
   nav.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); };
@@ -1348,8 +1348,8 @@ body.dark #pEdit { background:#0b1220; }
 (() => {
   const pane = $('me').querySelector('.p-pane');
   const colors = ['#eab308', '#9333ea', '#dc2626', '#06b6d4', '#65a30d', '#2563eb', '#0f766e', '#db2777', '#ea580c', '#64748b', '#a16207', '#4f46e5'];
-  const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
-  const week = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
+  const months = data.lang === 'en' ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+  const week = data.lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহ', 'শুক্র', 'শনি'];
   const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => { const d = new Date(Date.now() - (data.roll || 0) * 3600000); d.setHours(12, 0, 0, 0); return d; };
   const short = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -2393,5 +2393,50 @@ body:not(.dark) nav::before { background:linear-gradient(180deg,#f1eeff,#e7e2ff)
 </script>
 <style>/* কাজ ট্যাবে পরিকল্পনা ও কাজের তালিকা লুকানো; টাইমারের To-Do List-এ আগের মতোই থাকবে */
 body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act { display:none !important; }</style>
+<script>
+/* অ্যাপের ভাষা সব জায়গায় একই রাখা; ব্যবহারকারীর নিজের লেখা বদলায় না */
+(() => {
+  const EN = data.lang === 'en';
+  const list = `স্বাগতম=Welcome|আপনার নাম দিন=Add your name|আপনার অ্যাকাউন্টে লগইন করুন=Log in to your account|নতুন অ্যাকাউন্ট তৈরি করুন=Create a new account|আপনার নাম=Your name|নাম লিখুন=Enter name|মোবাইল নম্বর=Mobile number|পাসওয়ার্ড=Password|পাসওয়ার্ড লিখুন=Enter password|পাসওয়ার্ড ভুলে গেছেন?=Forgot password?|লগইন করুন=Log in|অথবা=Or|Google দিয়ে চালিয়ে যান=Continue with Google|অ্যাকাউন্ট নেই?=No account?|অ্যাকাউন্ট আছে?=Have an account?|নতুন অ্যাকাউন্ট খুলুন=Create new account|অ্যাকাউন্ট খুলুন=Sign up|সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।=Enter a valid 11-digit mobile number.|পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।=Password needs at least 6 characters.|আপনার নাম লিখুন।=Enter your name.|এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।=This number already has an account. Log in.|নম্বর বা পাসওয়ার্ড ঠিক নয়।=Wrong number or password.|লগআউট=Log out|Google দিয়ে লগইন করুন=Log in with Google|লগআউট করলে এই ফোন থেকে প্রোফাইল ও পড়ার হিসাব মুছে যাবে। আবার লগইন করলে ফিরে আসবে। চালিয়ে যাবেন?=Logging out removes your profile and study records from this phone. They return when you log in again. Continue?|অনলাইনে সেভ নিশ্চিত করা যায়নি, তাই লগআউট করা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।=Could not confirm the online save, so you were not logged out. Check your internet and try again.|অপেক্ষা করুন…=Please wait…|আপনি লগইন করেননি।=You are not logged in.|বন্ধুদের আমার পড়ার স্ট্যাটাস দেখাও=Show friends my study status|নোটিফিকেশন=Notifications|🔔 নোটিফিকেশন চালু করুন=🔔 Turn on notifications|মেসেজ লিখুন=Write a message|পাঠান=Send|মেসেজ=Message|বন্ধু যোগ করুন=Add friend|সাপ্তাহিক লিডারবোর্ড=Weekly leaderboard|লিডারবোর্ড=Leaderboard|এই সপ্তাহ=This week|গত সপ্তাহ=Last week|বন্ধুদের মধ্যে র‍্যাঙ্কিং=Ranking among friends|র‍্যাঙ্কিংয়ে অংশ নিন=Join the ranking|বেশি পড়ুন, উপরে উঠুন!=Study more, rank higher!|এখন পড়ছে=Studying now|এই মুহূর্তে কোনো বন্ধু পড়ছে না।=No friend is studying right now.|এখন কোনো বন্ধু পড়ছে না।=No friend is studying now.|থিম=Theme|ডিফল্ট=Default|আগের মেসেজ দেখুন=Show older messages|টাইপ করছে…=Typing…|🟢 এখন অ্যাক্টিভ=🟢 Active now|মেন্যু=Menu|আরও অপশন=More options|🎯 স্টাডি রুম খুলুন=🎯 Open study room|−৫ মিনিট=−5 min|+৫ মিনিট=+5 min|গোল ঘড়ি=Round clock|বালিঘড়ি=Hourglass|ব্যাচ=Batch|ব্যাচ বাছুন=Choose batch|📖 নতুন অধ্যায় যোগ করুন=📖 Add chapter|✏️ নাম এডিট করুন=✏️ Rename|🗑️ ডিলিট করুন=🗑️ Delete`;
+  const only = `Your ID=আপনার আইডি|Copy User Id=আইডি কপি করুন|▦ Qr Code=▦ কিউআর কোড|📷 Camera Scan=📷 ক্যামেরা স্ক্যান|Close=বন্ধ করুন|Back=ফিরে যান|‹ Back=‹ ফিরে যান|Friend's=বন্ধুদের|Friends=বন্ধু|Add friend=বন্ধু যোগ করুন|Friend’s ID=বন্ধুর আইডি|Paste friend ID here=বন্ধুর আইডি এখানে দিন|Send request=অনুরোধ পাঠান|Leaderboard=লিডারবোর্ড|LEADERBOARD=লিডারবোর্ড|Study more, rank higher!=বেশি পড়ুন, উপরে উঠুন!|Friend requests=বন্ধুত্বের অনুরোধ|No new requests.=নতুন অনুরোধ নেই।|Friend suggestions=বন্ধুর পরামর্শ|Remove=সরান|Reject=বাতিল|Accept=গ্রহণ|Active=অ্যাক্টিভ|Offline=অফলাইন|Ping!=পিং!|Tap + to add a friend.=+ চেপে বন্ধু যোগ করুন।|Wants to be your friend=আপনার বন্ধু হতে চায়|Unsend=মেসেজ ফেরত নিন|Not sent=পাঠানো হয়নি|Options=অপশন|Today=আজ|Total study=মোট পড়া|✏️ Edit=✏️ এডিট|📤 Share=📤 শেয়ার|Timer=টাইমার|Tasks=কাজ|Report=রিপোর্ট|Profile=প্রোফাইল|Study Report=স্টাডি রিপোর্ট|Name=নাম|Total studied=মোট পড়েছেন|Goal=লক্ষ্য|Subjects=বিষয়|Total time=মোট সময়|TIME=সময়|CHAPTER=অধ্যায়|DURATION=ব্যাপ্তি|Time=সময়|Chapter=অধ্যায়|Duration=ব্যাপ্তি|FocusNest • Created by Musfiq Kazi=FocusNest • তৈরি করেছেন Musfiq Kazi|Developed By Musfiq Kazi=তৈরি করেছেন Musfiq Kazi`;
+  const map = new Map();
+  if (EN) for (const p of list.split('|')) { const [bn, en] = p.split('='); map.set(bn, en); }
+  else for (const p of only.split('|')) { const [en, bn] = p.split('='); map.set(en, bn); }
+  const rules = EN ? [[/^(\d+) দিন বাকি$/, '$1 days left']] : [
+    [/^Studied (\d+) times?$/, '$1 বার পড়েছেন'], [/^(\d+) days left$/, '$1 দিন বাকি'],
+    [/^Total (?!\d)(.+)$/, 'মোট $1'], [/^Focusing · (\d+) min$/, 'পড়ছে · $1 মিনিট'],
+    [/^(\d+) friends? (?:is|are) focusing right now$/, '$1 জন বন্ধু এখন পড়ছে']];
+  const tr = s => {
+    const t = s.trim();
+    let out = map.get(t);
+    if (out === undefined) for (const [r, v] of rules) if (r.test(t)) { out = t.replace(r, v); break; }
+    return out === undefined ? s : s.replace(t, () => out);
+  };
+  // ব্যবহারকারীর লেখা (বিষয়, অধ্যায়, কাজ, নাম) যেমন আছে তেমন থাকবে
+  const mine = () => {
+    const set = new Set();
+    const walk = v => typeof v === 'string' ? set.add(v.trim()) : v && typeof v === 'object' && Object.entries(v).forEach(([k, x]) => { if (!Array.isArray(v)) set.add(k); walk(x); });
+    [data.subjects, data.chapters, data.chapterList, data.todos, data.name, data.exam].forEach(walk);
+    return set;
+  };
+  const SKIP = 'script, style, textarea, #msgs p, .fr b';
+  const run = () => {
+    const own = mine();
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (own.has(n.data.trim()) || n.parentElement.closest(SKIP)) continue;
+      const v = tr(n.data);
+      if (v !== n.data) n.data = v;
+    }
+    for (const a of ['placeholder', 'aria-label']) document.querySelectorAll(`[${a}]`).forEach(e => {
+      const old = e.getAttribute(a), v = tr(old);
+      if (v !== old) e.setAttribute(a, v);
+    });
+  };
+  for (const k of ['alert', 'confirm', 'prompt']) { const f = window[k].bind(window); window[k] = (m, ...r) => f(tr(String(m)), ...r); }
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] });
+  run();
+})();
+</script>
 </body>
 </html>
