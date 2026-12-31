@@ -289,7 +289,7 @@ function merge(cloud, local) {
 
 function apply(packed) {
   const p = JSON.parse(packed);
-  leaving = true;
+  leaving = window.fnLeaving = true;
   localStorage.setItem(KEY, p.data);
   if (p.photo) localStorage.setItem(PHOTO_KEY, p.photo);
   else localStorage.removeItem(PHOTO_KEY);
@@ -344,7 +344,7 @@ function startCloud(user) {
 }
 
 function clearDevice() {
-  leaving = true;
+  leaving = window.fnLeaving = true;
   [KEY, PHOTO_KEY, OWNER_KEY, BASE_KEY].forEach(k => localStorage.removeItem(k));
   (sessionStorage.setItem('fnAuto', '1'), location.reload());
 }
