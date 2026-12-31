@@ -7,6 +7,36 @@ firebase.initializeApp({
   appId: "1:529766143124:web:961ba93317b52c0b1d5081"
 });
 const auth = firebase.auth(), db = firebase.firestore();
+
+// imgBB-এর ফ্রি API key নিচের '' এর ভেতরে বসান (https://api.imgbb.com থেকে পাবেন)
+const IMGBB_KEY = '6f55f2596e1b7f89179b7a162a3ca81d';
+// ছবি imgBB-তে তুলে লিংক ফেরত দেয়; key না থাকলে বা আপলোড ব্যর্থ হলে আগের মতো ছবিটাই ফায়ারস্টোরে যাবে
+// ttl (সেকেন্ড) দিলে imgBB ওই সময় পরে ছবিটা নিজেই মুছে দেয়
+async function hostImage(dataUrl, ttl) {
+  if (!IMGBB_KEY) return dataUrl;
+  try {
+    const form = new FormData();
+    form.append('image', dataUrl.split(',')[1]);
+    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}${ttl ? `&expiration=${ttl}` : ''}`, { method: 'POST', body: form });
+    const url = (await res.json()).data?.url;
+    if (url && isPicture(url)) return url;
+    console.error('imgBB upload failed', res.status);
+  } catch (err) { console.error(err); }
+  return dataUrl;
+}
+// চ্যাটের ছবি এত দিন পরে মুছে যাবে
+const PHOTO_DAYS = 7;
+const oldPhoto = (m, at) => !!m.img && Date.now() - at > PHOTO_DAYS * 86400000;
+async function removeOldPhotos(id) {
+  const done = `fnPhotoClean/${id}`;
+  if (Date.now() - (+localStorage.getItem(done) || 0) < 86400000) return;
+  try {
+    localStorage.setItem(done, Date.now());
+    const snap = await db.collection(`pairs/${id}/messages`).where('img', '>', '').get();
+    await Promise.allSettled(snap.docs.filter(d => d.data().at && oldPhoto(d.data(), d.data().at.toMillis())).map(d => d.ref.delete()));
+  } catch (err) { console.warn(err); }
+}
+const isPicture = s => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$|^https:\/\/i\.ibb\.co\/[\w.\/-]+$/.test(String(s || ''));
 let me = null, pairs = [], stopPairs = null, stopChat = null, chatId = null, lastSync = '';
 
 document.head.insertAdjacentHTML('beforeend', `<style>
@@ -95,7 +125,7 @@ async function sync() {
   profile.photo = myThumb();
   // Active দেখাতে আর বন্ধু সাজেশনের জন্য
   if (data.share !== false) {
-    if (!document.hidden) profile.seen = Math.floor(Date.now() / 300000) * 5;
+    if (!document.hidden) profile.seen = Math.floor(Date.now() / 900000) * 15;
     profile.friends = pairs.filter(p => p.status === 'accepted').slice(0, 50).map(p => ({ id: other(p), name: p.names[other(p)] || 'Student' }));
   }
   if (JSON.stringify(profile) !== lastSync) {
@@ -411,20 +441,82 @@ body #chat #themeBar button.txt { width:auto; border-radius:17px; padding:0 12px
     state(id, me.uid).set({ [key]: value }, { merge: true }).catch(e => { delete marks[k]; console.warn(e); });
   }
 
+  // ছবি ডাউনলোড আটকানো এবং মেসেজ চেপে ধরে রিয়েক্ট
+  const REACTS = ['❤️', '😆', '😮', '😢', '😠', '👍'];
+  let myReact = {}, holdTimer = 0, start = null;
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#msgs p { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+#msgs img { pointer-events:none; -webkit-user-drag:none; -webkit-touch-callout:none; }
+#msgs p[data-r] { position:relative; margin-bottom:16px !important; }
+#msgs p[data-r]::after { content:attr(data-r); position:absolute; right:8px; bottom:-14px; padding:1px 6px; border-radius:12px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.3); font-size:13px; line-height:18px; white-space:nowrap; }
+#reactBar { position:fixed; z-index:30; display:flex; padding:4px 6px; border-radius:30px; background:#fff; box-shadow:0 4px 18px rgba(0,0,0,.3); }
+#reactBar[hidden] { display:none; }
+body #reactBar button { margin:0; padding:5px 6px; border:0; border-radius:50%; background:none; font-size:25px; }
+body #reactBar button.on { background:#dbeafe; }
+body #reactBar button.unsend { font-size:14px; font-weight:700; color:#dc2626; }
+</style>`);
+  document.body.insertAdjacentHTML('beforeend', '<div id="reactBar" hidden></div>');
+  const bar = $('reactBar');
+  const hideBar = () => { bar.hidden = true; };
+  const showBar = el => {
+    if (!chatId) return;
+    const id = el.dataset.id, box = el.getBoundingClientRect();
+    bar.dataset.id = id; bar.dataset.chat = chatId;
+    bar.innerHTML = REACTS.map(x => `<button class="${myReact[id] === x ? 'on' : ''}">${x}</button>`).join('')
+      + (el.classList.contains('mine') ? '<button class="unsend">Unsend</button>' : '');
+    bar.hidden = false;
+    bar.style.top = Math.max(8, box.top - 56) + 'px';
+    bar.style.left = Math.max(8, Math.min(innerWidth - bar.offsetWidth - 8, box.left)) + 'px';
+  };
+  const cancelHold = () => clearTimeout(holdTimer);
+  $('msgs').addEventListener('pointerdown', e => {
+    hideBar(); cancelHold();
+    const el = e.target.closest('p[data-id]');
+    if (!el) return;
+    start = [e.clientX, e.clientY];
+    holdTimer = setTimeout(() => showBar(el), 450);
+  });
+  $('msgs').addEventListener('pointermove', e => { if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 10) cancelHold(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => $('msgs').addEventListener(n, cancelHold));
+  $('msgs').addEventListener('scroll', hideBar);
+  $('msgs').addEventListener('dragstart', e => e.preventDefault());
+  $('msgs').addEventListener('contextmenu', e => {
+    e.preventDefault(); cancelHold();
+    const el = e.target.closest('p[data-id]');
+    if (el) showBar(el);
+  });
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || bar.dataset.chat !== chatId) return hideBar();
+    if (b.classList.contains('unsend')) {
+      const ref = db.doc(`pairs/${chatId}/messages/${bar.dataset.id}`);
+      hideBar();
+      if (confirm(T('মেসেজটি সবার কাছ থেকে মুছে ফেলবেন?', 'Unsend this message for everyone?')))
+        ref.delete().catch(err => { console.error(err); alert(T('মেসেজটি মোছা যায়নি।', 'Could not unsend.')); });
+      return;
+    }
+    const id = bar.dataset.id, value = myReact[id] === b.textContent ? firebase.firestore.FieldValue.delete() : b.textContent;
+    hideBar();
+    state(chatId, me.uid).set({ react: { [id]: value } }, { merge: true })
+      .catch(err => { console.error(err); alert(T('রিয়েক্ট দেওয়া যায়নি।', 'Could not react.')); });
+  });
+
   function draw() {
     const box = $('msgs');
     const bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-    const list = docs.filter(d => ms(d) > (data.chat?.[chatId]?.cleared || 0));
+    const list = docs.filter(d => ms(d) > (data.chat?.[chatId]?.cleared || 0) && !oldPhoto(d.data(), ms(d)));
     let prev = 0;
-    box.innerHTML = list.map((d, i) => {
+    const more = docs.length >= limit ? `<button id="moreMsgs">${T('আগের মেসেজ দেখুন', 'Load older messages')}</button>` : '';
+    box.innerHTML = more + list.map((d, i) => {
       const m = d.data(), mine = m.from === me?.uid, at = ms(d);
       const time = at - prev > 1800000 ? `<time>${new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>` : '';
       prev = at;
-      const pic = String(m.img || '').startsWith('data:image/jpeg;base64,');
+      const pic = isPicture(m.img);
       const body = pic ? `<img src="${esc(m.img)}" alt="photo">` : esc(m.text);
       const note = !mine || i !== list.length - 1 ? '' : d.metadata.hasPendingWrites ? 'Sending'
         : at <= (peer.read || 0) ? 'Seen' : at <= (peer.delivered || 0) ? 'Delivered' : 'Sent';
-      return `${time}<p class="${mine ? 'mine' : ''} ${pic ? 'pic' : ''}">${body}</p>${note ? `<small>${note}</small>` : ''}`;
+      const got = [myReact[d.id], peer.react?.[d.id]].filter(x => REACTS.includes(x)).join('');
+      return `${time}<p data-id="${d.id}" ${got ? `data-r="${got}"` : ''} class="${mine ? 'mine' : ''} ${pic ? 'pic' : ''}">${body}</p>${note ? `<small>${note}</small>` : ''}`;
     }).join('') + failed.filter(f => f.id === chatId).map(f => `<p class="mine">${esc(f.text)}</p><small>Not sent</small>`).join('');
     if (bottom) box.scrollTop = box.scrollHeight;
   }
@@ -435,7 +527,7 @@ body #chat #themeBar button.txt { width:auto; border-radius:17px; padding:0 12px
     const u = users[other(p)], seen = (u?.seen || 0) * 60000;
     const time = new Date(seen).toLocaleString(data.lang === 'en' ? 'en-GB' : 'bn-BD', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
     const text = Date.now() < typingUntil ? T('টাইপ করছে…', 'typing…')
-      : Date.now() - seen < 360000 ? T('🟢 এখন অ্যাক্টিভ', '🟢 Active now')
+      : Date.now() - seen < 960000 ? T('🟢 এখন অ্যাক্টিভ', '🟢 Active now')
       : seen ? T('শেষ দেখা: ', 'Last seen: ') + time : '';
     if ($('chatSub').textContent !== text) $('chatSub').textContent = text;
   }
@@ -449,6 +541,7 @@ body #chat #themeBar button.txt { width:auto; border-radius:17px; padding:0 12px
   closeChat = () => {
     if (chatId && me && lastTyped) state(chatId, me.uid).set({ typing: 0 }, { merge: true }).catch(console.warn);
     stops.forEach(s => s());
+    hideBar(); myReact = {};
     stops = []; docs = []; peer = {}; typingUntil = lastTyped = 0; chatId = null;
     $('msgs').innerHTML = ''; $('msg').value = '';
     $('themeBar').hidden = true; $('chat').hidden = true;
@@ -460,26 +553,38 @@ body #chat #themeBar button.txt { width:auto; border-radius:17px; padding:0 12px
     $('chat').hidden = false;
     $('chatName').textContent = p.names[other(p)] || T('বন্ধু', 'Friend');
     let first = true;
+    myReact = {};
     stops = [
-      db.collection(`pairs/${id}/messages`).orderBy('at').limitToLast(50)
-        .onSnapshot({ includeMetadataChanges: true }, s => { docs = s.docs; draw(); seenNow(); }, fail),
+      state(id, me.uid).onSnapshot(d => { myReact = d.data()?.react || {}; draw(); }, console.warn),
+      () => stopMsgs(),
       state(id, other(p)).onSnapshot(d => {
         const next = d.data() || {};
-        if (!first && next.typing !== peer.typing) typingUntil = next.typing ? Date.now() + 6000 : 0;
+        if (!first && next.typing !== peer.typing) typingUntil = next.typing ? Date.now() + 8000 : 0;
         first = false; peer = next; draw(); status();
       }, console.warn),
       themeRef(id).onSnapshot(d => {
         const t = d.data() || {};
         $('chat').style.setProperty('--chat', t.color || '#0b6bcb');
-        $('msgs').style.backgroundImage = t.bg?.startsWith('data:image/jpeg;base64,') ? `url("${t.bg}")` : '';
+        $('msgs').style.backgroundImage = isPicture(t.bg) ? `url("${t.bg}")` : '';
       }, console.warn)
     ];
+    limit = 20;
+    loadMessages(id);
     status();
   };
+  let limit = 20, stopMsgs = () => {};
+  function loadMessages(id) {
+    stopMsgs();
+    stopMsgs = db.collection(`pairs/${id}/messages`).orderBy('at').limitToLast(limit)
+      .onSnapshot({ includeMetadataChanges: true }, s => { docs = s.docs; draw(); seenNow(); }, fail);
+  }
+  $('msgs').addEventListener('click', e => {
+    if (e.target.id === 'moreMsgs' && chatId) { limit += 20; loadMessages(chatId); }
+  });
 
   $('msg').addEventListener('input', () => {
     const o = data.chat?.[chatId] || {};
-    if (!chatId || o.typing === false || o.restrict || Date.now() - lastTyped < 3000) return;
+    if (!chatId || o.typing === false || o.restrict || Date.now() - lastTyped < 6000) return;
     lastTyped = Date.now();
     state(chatId, me.uid).set({ typing: lastTyped }, { merge: true }).catch(console.warn);
   });
@@ -508,7 +613,7 @@ body #chat #themeBar button.txt { width:auto; border-radius:17px; padding:0 12px
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       const bg = c.toDataURL('image/jpeg', .6);
       if (bg.length > 300000) return alert(T('ছবিটা অনেক বড়, অন্য ছবি দিন।', 'Photo is too large. Try another.'));
-      setTheme({ bg });
+      setTheme({ bg: await hostImage(bg) });
     } catch (err) { console.error(err); alert(T('এই ছবিটা খোলা যায়নি।', 'Could not open this photo.')); }
   };
 
@@ -607,7 +712,15 @@ html body #chat #bar #sendMsg { background:none !important; border:0 !important;
   });
 
   const open = openChat, close = closeChat;
-  openChat = p => { open(p); $('cMenu').hidden = true; header(); buttons(); };
+  openChat = p => {
+    // প্রতি বন্ধুর সাথে প্রথমবার চ্যাট খোলার আগে একবার সতর্কবার্তা
+    const warned = `fnPhotoWarn/${me.uid}/${p.id}`;
+    if (!localStorage.getItem(warned)) {
+      alert(data.lang === 'en' ? '⚠️ Do not share your sensitive photos.' : '⚠️ আপনার সংবেদনশীল ছবি শেয়ার করবেন না।');
+      localStorage.setItem(warned, '1');
+    }
+    open(p); $('cMenu').hidden = true; header(); buttons(); removeOldPhotos(p.id);
+  };
   closeChat = () => { close(); $('cMenu').hidden = true; };
   const send = $('sendMsg').onclick;
   const buttons = () => { $('sendMsg').textContent = $('msg').value.trim() ? '➤' : '👍'; };
@@ -624,7 +737,7 @@ html body #chat #bar #sendMsg { background:none !important; border:0 !important;
       c.getContext('2d').drawImage(pic, 0, 0, c.width, c.height);
       const img = c.toDataURL('image/jpeg', 0.6);
       if (img.length > 300000) return alert('ছবিটা অনেক বড়, অন্য ছবি দিন।');
-      await db.collection(`pairs/${id}/messages`).add({ from: me.uid, text: '', img, at: firebase.firestore.FieldValue.serverTimestamp() });
+      await db.collection(`pairs/${id}/messages`).add({ from: me.uid, text: '', img: await hostImage(img, PHOTO_DAYS * 86400), at: firebase.firestore.FieldValue.serverTimestamp() });
     } catch (err) { console.error(err); alert('ছবি পাঠানো যায়নি।'); }
   };
   setInterval(header, 2000);
