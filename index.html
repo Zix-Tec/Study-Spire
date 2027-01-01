@@ -7,7 +7,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FocusNest - Study Report</title>
+<title>Study Spire - Study Report</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
@@ -124,7 +124,7 @@ if (/FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent)) {
 </script>
 
 <div class="controls">
-  <h3>⚙️ FocusNest কন্ট্রোল প্যানেল</h3>
+  <h3>⚙️ Study Spire কন্ট্রোল প্যানেল</h3>
   <div class="row">
     <input id="name" placeholder="আপনার নাম">
     <input id="goal" type="number" min="0" step="0.5" placeholder="Goal (ঘণ্টা)">
@@ -266,7 +266,7 @@ return `<div class="card" style="border-color:${line};background:${bg}">
   }).join('');
 
   $('report').innerHTML = `
-    <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>FocusNest</h1><small>Study Report</small></div><small>${dateText}</small></div>
+    <div class="bar teal r-head"><img src="icon-192-v2.png" alt=""><div><h1>Study Spire</h1><small>Study Report</small></div><small>${dateText}</small></div>
     <div class="bar"><div><small>Name</small><h2>${esc(data.name || '—')}</h2></div><span class="badge">${badge} · ${done}%</span></div>
     <div class="r-exam"><span><span class="e1">EXAM</span> · <span class="e2">${data.level} ${esc(data.exam || '—')}</span>${data.examDate ? '<br><span class="e3">' + new Date(data.examDate + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span>' : ''}</span><b>${days === null ? '' : days >= 0 ? days + ' days left' : 'Exam passed'}</b></div>
     <div class="stats"><div>Total studied<b>${duration(total)}</b></div><div>Goal<b>${goalText}</b></div><div>Subjects<b>${subjects.size}</b></div></div>
@@ -274,7 +274,7 @@ return `<div class="card" style="border-color:${line};background:${bg}">
     <div class="r-goal"><div><span>Goal ${goalText} · Studied ${duration(total)}</span><b>${done >= 100 ? 'Completed' : 'Not completed'} (${done}%)</b></div><div class="r-bar"><i style="width:${done}%;background:#f59e0b"></i></div></div>
     <div id="list">${total ? `<div class="r-chart">${pie(totals, colors)}<div class="r-legend">${summary}<div class="r-sum"><span>মোট সময়</span><span>${duration(total)} · 100%</span></div></div></div>` : ''}${cards || 'আজ এখনো কোনো পড়া যোগ হয়নি।'}</div>
     ${today().length ? `<div class="todo"><b>To-do (${today().filter(t => t.done).length}/${today().length})</b>${today().map(t => `<div>${t.done ? '✅' : '⬜'} ${esc(t.text)}</div>`).join('')}</div>` : ''}
-    <div class="footer">FocusNest • Created by Musfiq Kazi<br>Generated: ${now.toLocaleString('en-US')}</div>`;
+    <div class="footer">Study Spire • Created by Musfiq Kazi<br>Generated: ${now.toLocaleString('en-US')}</div>`;
 }
 
 // সময় ঘড়ি থেকে হিসাব হয়, তাই স্ক্রিন বন্ধ থাকলেও ঠিক থাকবে
@@ -313,7 +313,7 @@ $('download').onclick = async () => {
     const canvas = await html2canvas($('report'), { scale: 2, backgroundColor: '#ffffff' });
     const url = canvas.toDataURL('image/png');
     $('preview').src = $('link').href = url;
-    $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+    $('link').download = `Study-Spire-${dayKey(new Date())}.png`;
     $('modal').style.display = 'flex';
   } catch (e) {
     alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
@@ -460,7 +460,7 @@ nav button.on { color:#fff; background:#0f766e; }
     page[id].className = 'page';
     document.body.insertBefore(page[id], $('modal'));
   });
-  document.body.insertAdjacentHTML('afterbegin', '<header class="top">FocusNest</header>');
+  document.body.insertAdjacentHTML('afterbegin', '<header class="top">Study Spire</header>');
   const box = (to, ...nodes) => {
     const d = document.createElement('div');
     d.className = 'box';
@@ -492,7 +492,7 @@ nav button.on { color:#fff; background:#0f766e; }
   const show = id => {
     tabs.forEach(([t]) => page[t].classList.toggle('on', t === id));
     nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
-    document.querySelector('header.top').textContent = id === 'home' ? (data.lang === 'en' ? 'Timer' : 'টাইমার') : id === 'me' ? (data.lang === 'en' ? 'Profile' : 'প্রোফাইল') : 'FocusNest';
+    document.querySelector('header.top').textContent = id === 'home' ? (data.lang === 'en' ? 'Timer' : 'টাইমার') : id === 'me' ? (data.lang === 'en' ? 'Profile' : 'প্রোফাইল') : 'Study Spire';
     scrollTo(0, 0);
   };
   nav.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); };
@@ -708,7 +708,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
   const goal = card('লক্ষ্য ও পরীক্ষা', [['goal', 'দৈনিক লক্ষ্য (ঘণ্টা)'], ['exam', 'পরীক্ষার নাম'], ['examDate', 'পরীক্ষার তারিখ']]);
   const note = document.createElement('p');
   note.className = 'p-note';
-  note.textContent = 'FocusNest • Created by Musfiq Kazi';
+  note.textContent = 'Study Spire • Created by Musfiq Kazi';
   const icon = p => `<svg viewBox="0 0 24 24">${p}</svg>`;
   const item = (id, path, title, sub, extra = '') =>
     `<button class="p-item" id="${id}">${icon(path)}<span>${title}<small>${sub}</small></span>${extra}</button>`;
@@ -747,7 +747,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
   $('sSave').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-    a.download = `zix-note-backup-${dayKey(new Date())}.json`;
+    a.download = `study-spire-backup-${dayKey(new Date())}.json`;
     a.click();
   };
   $('sLoad').onclick = () => $('sFile').click();
@@ -764,13 +764,13 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
       localStorage.setItem(KEY, JSON.stringify(d));
       (sessionStorage.setItem('fnAuto', '1'), location.reload());
     } catch (err) {
-      alert('ফাইলটি FocusNest-এর ব্যাকআপ নয়।');
+      alert('ফাইলটি Study Spire-এর ব্যাকআপ নয়।');
     }
   };
   $('sShare').onclick = async () => {
     const url = location.href.split(/[?#]/)[0];
     try {
-      if (navigator.share) await navigator.share({ title: 'FocusNest', url });
+      if (navigator.share) await navigator.share({ title: 'Study Spire', url });
       else { await navigator.clipboard.writeText(url); alert('লিংক কপি হয়েছে।'); }
     } catch (err) {}
   };
@@ -1172,7 +1172,7 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.textAlign = 'center'; x.fillStyle = '#0f172a';
     x.font = 'bold 56px sans-serif';
-    x.fillText(`FocusNest • ${date().toLocaleDateString('en-GB')}`, 540, 110);
+    x.fillText(`Study Spire • ${date().toLocaleDateString('en-GB')}`, 540, 110);
     x.fillText(duration(total), 540, 475);
     let a = -Math.PI / 2;
     x.lineWidth = 130;
@@ -1191,7 +1191,7 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
       x.textAlign = 'right'; x.fillText(duration(sec), 960, y);
     });
     const blob = await new Promise(r => c.toBlob(r));
-    const file = new File([blob], `Zix-Note-${key()}.png`, { type: 'image/png' });
+    const file = new File([blob], `Study-Spire-${key()}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); } catch (e) {}
     } else {
@@ -1262,7 +1262,7 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
       x.drawImage(shot, (page.width - shot.width * k) / 2, 0, shot.width * k, shot.height * k);
       const url = page.toDataURL('image/png');
       $('preview').src = $('link').href = url;
-      $('link').download = `Zix-Note-${dayKey(new Date())}.png`;
+      $('link').download = `Study-Spire-${dayKey(new Date())}.png`;
       $('modal').style.display = 'flex';
     } catch (e) {
       alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
@@ -1421,7 +1421,7 @@ body.dark #pEdit { background:#0b1220; }
     c.width = 800; c.height = 760 + subjects.length * 46;
     x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     x.fillStyle = '#0f172a'; x.textAlign = 'center';
-    x.font = 'bold 40px sans-serif'; x.fillText(`FocusNest • ${p.title}`, 400, 70);
+    x.font = 'bold 40px sans-serif'; x.fillText(`Study Spire • ${p.title}`, 400, 70);
     x.font = '28px sans-serif'; x.fillText(p.range, 400, 115);
     subjects.forEach(([name, sec], i) => {
       const y = 175 + i * 46;
@@ -1436,7 +1436,7 @@ body.dark #pEdit { background:#0b1220; }
     x.font = 'bold 40px sans-serif'; x.fillText(`মোট ${duration(total)}`, 400, top + 490);
     x.font = '28px sans-serif'; x.fillText(`পড়ার দিনে গড় ${duration(avg)}`, 400, top + 535);
     const blob = await new Promise(r => c.toBlob(r));
-    const file = new File([blob], `Zix-Note-${dayKey(new Date())}.png`, { type: 'image/png' });
+    const file = new File([blob], `Study-Spire-${dayKey(new Date())}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file] }); } catch (e) {}
     } else {
@@ -1814,7 +1814,7 @@ body.photo:not(.dark) small, body.photo:not(.dark) .p-stats div, body.photo:not(
   const map = new Map(EN ? pairs : extra);
   const rules = EN ? [[/^(SSC|HSC|Admission) শিক্ষার্থী$/, '$1 student'], [/^মোট (\d.*)$/, 'Total $1'], [/^পড়ার দিনে গড় (.*)$/, 'Average per study day $1']] : [];
   document.documentElement.lang = EN ? 'en' : 'bn';
-  for (const p of (EN ? `আপনার নাম=Your name|Goal (ঘণ্টা)=Goal (hours)|পরীক্ষার নাম=Exam name|বিষয়=Subject|অধ্যায় (ঐচ্ছিক)=Chapter (optional)|অধ্যায় লেখা নেই=No chapter|মোট সময়=Total time|আজ এখনো কোনো পড়া যোগ হয়নি।=No study added today.|ছবি তৈরি হচ্ছে...=Creating image...|ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।=Could not create the image. Connect to the internet and reload.|সব পড়াশোনার ডাটা মুছে ফেলবেন?=Delete all study data?|আজকের কোনো কাজ নেই। উপরে লিখে যোগ করুন।=No tasks today. Add one above.|অধ্যায় মুছুন=Delete chapter|অধ্যায়টি তালিকা থেকে সরাবেন?=Remove this chapter?|নতুন নাম:=New name:|বিষয়ের নাম:=Subject name:|ব্যক্তিগত তথ্য=Personal info|নাম=Name|লেভেল=Level|লক্ষ্য ও পরীক্ষা=Goal and exam|দৈনিক লক্ষ্য (ঘণ্টা)=Daily goal (hours)|পরীক্ষার তারিখ=Exam date|এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?=Backup data will replace current data. Continue?|ফাইলটি FocusNest-এর ব্যাকআপ নয়।=This is not a FocusNest backup file.|লিংক কপি হয়েছে।=Link copied.|ছবি সেভ করা যায়নি।=Could not save the image.|এই ছবিটা খোলা যায়নি। অন্য ছবি দিন।=Could not open this photo. Try another.|প্রোফাইল ছবি যোগ করুন=Add profile photo|আপনার নাম দিন=Add your name|শিক্ষার্থী=Student|ছবিটা অনেক বড়, অন্য ছবি দিন।=Photo is too large. Try another.|শেষ হয়েছে=Finished|দারুণ! আজকের সব কাজ শেষ 🎉=Great! All tasks done 🎉|কাজটি ঠিক করুন:=Edit task:|শেষ হওয়া কাজগুলো মুছবেন?=Delete finished tasks?|আগের দিন=Previous day|পরের দিন=Next day|এই পড়ার সময়টি মুছবেন?=Delete this study time?|এক দিনে হাতে সর্বোচ্চ ২ ঘণ্টা যোগ করা যায়।=You can add at most 2 hours per day by hand.|জানু=Jan|ফেব্রু=Feb|মার্চ=Mar|এপ্রিল=Apr|মে=May|জুন=Jun|জুলাই=Jul|আগ=Aug|সেপ্টে=Sep|অক্টো=Oct|নভে=Nov|ডিসে=Dec|আগের=Previous|পরের=Next|ব্যাচ=Batch|ব্যাচ বাছুন=Choose batch|দিন বাকি।=days left.|এই পরীক্ষার সময় পার হয়ে গেছে।=This exam date has passed.|রুটিনের সাথে তারিখ মিলিয়ে নিন।=Check the date against your routine.|তারিখটি আনুমানিক, রুটিন বের হলে বদলে দিন।=The date is approximate. Update it when the routine is out.|স্টাডি রুম খুলুন=Open study room|ভাষা (Language)=Language (ভাষা)|লেখার রং=Text color|আগের রং=Previous color|ব্লক=Block|Ping! পড়তে বসো=Ping! Go study|আপনাকে পড়তে ডাকছে!=is calling you to study!|ডিফল্ট চেহারায় ফিরুন (সাদা)=Back to default look (white)|স্বাগতম=Welcome|আপনার অ্যাকাউন্টে লগইন করুন=Log in to your account|নাম লিখুন=Enter name|মোবাইল নম্বর=Mobile Number|পাসওয়ার্ড=Password|পাসওয়ার্ড লিখুন=Enter password|পাসওয়ার্ড ভুলে গেছেন?=Forgot password?|লগইন করুন=Log in|অথবা=or|Google দিয়ে চালিয়ে যান=Continue with Google|অ্যাকাউন্ট নেই?=No account?|নতুন অ্যাকাউন্ট খুলুন=Create new account|ইন্টারনেট চালু করে অ্যাপটা আবার খুলুন।=Connect to the internet and reopen the app.|নতুন অ্যাকাউন্ট তৈরি করুন=Create a new account|অ্যাকাউন্ট খুলুন=Sign up|অ্যাকাউন্ট আছে?=Have an account?|মোবাইল অ্যাকাউন্টের পাসওয়ার্ড এখনো রিসেট করা যায় না। Google দিয়ে খোলা অ্যাকাউন্ট হলে নিচের Google বাটন চাপুন।=Mobile account passwords cannot be reset yet. For Google accounts, use the Google button below.|সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।=Enter a valid 11-digit mobile number.|পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।=Password needs at least 6 characters.|আপনার নাম লিখুন।=Enter your name.|এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।=This number already has an account. Log in.|অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন।=Too many attempts. Try again later.|নম্বর বা পাসওয়ার্ড ঠিক নয়।=Wrong number or password.` : `Study Report=পড়ার রিপোর্ট|Name=নাম|TIME=সময়|CHAPTER=অধ্যায়|DURATION=স্থায়িত্ব|Total studied=মোট পড়েছেন|Completed=সম্পন্ন|Not completed=অসম্পূর্ণ|Exam passed=পরীক্ষা শেষ|To-do=কাজ`).split('|')) { const [k, v] = p.split('='); map.set(k, v); }
+  for (const p of (EN ? `আপনার নাম=Your name|Goal (ঘণ্টা)=Goal (hours)|পরীক্ষার নাম=Exam name|বিষয়=Subject|অধ্যায় (ঐচ্ছিক)=Chapter (optional)|অধ্যায় লেখা নেই=No chapter|মোট সময়=Total time|আজ এখনো কোনো পড়া যোগ হয়নি।=No study added today.|ছবি তৈরি হচ্ছে...=Creating image...|ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।=Could not create the image. Connect to the internet and reload.|সব পড়াশোনার ডাটা মুছে ফেলবেন?=Delete all study data?|আজকের কোনো কাজ নেই। উপরে লিখে যোগ করুন।=No tasks today. Add one above.|অধ্যায় মুছুন=Delete chapter|অধ্যায়টি তালিকা থেকে সরাবেন?=Remove this chapter?|নতুন নাম:=New name:|বিষয়ের নাম:=Subject name:|ব্যক্তিগত তথ্য=Personal info|নাম=Name|লেভেল=Level|লক্ষ্য ও পরীক্ষা=Goal and exam|দৈনিক লক্ষ্য (ঘণ্টা)=Daily goal (hours)|পরীক্ষার তারিখ=Exam date|এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?=Backup data will replace current data. Continue?|ফাইলটি Study Spire-এর ব্যাকআপ নয়।=This is not a Study Spire backup file.|লিংক কপি হয়েছে।=Link copied.|ছবি সেভ করা যায়নি।=Could not save the image.|এই ছবিটা খোলা যায়নি। অন্য ছবি দিন।=Could not open this photo. Try another.|প্রোফাইল ছবি যোগ করুন=Add profile photo|আপনার নাম দিন=Add your name|শিক্ষার্থী=Student|ছবিটা অনেক বড়, অন্য ছবি দিন।=Photo is too large. Try another.|শেষ হয়েছে=Finished|দারুণ! আজকের সব কাজ শেষ 🎉=Great! All tasks done 🎉|কাজটি ঠিক করুন:=Edit task:|শেষ হওয়া কাজগুলো মুছবেন?=Delete finished tasks?|আগের দিন=Previous day|পরের দিন=Next day|এই পড়ার সময়টি মুছবেন?=Delete this study time?|এক দিনে হাতে সর্বোচ্চ ২ ঘণ্টা যোগ করা যায়।=You can add at most 2 hours per day by hand.|জানু=Jan|ফেব্রু=Feb|মার্চ=Mar|এপ্রিল=Apr|মে=May|জুন=Jun|জুলাই=Jul|আগ=Aug|সেপ্টে=Sep|অক্টো=Oct|নভে=Nov|ডিসে=Dec|আগের=Previous|পরের=Next|ব্যাচ=Batch|ব্যাচ বাছুন=Choose batch|দিন বাকি।=days left.|এই পরীক্ষার সময় পার হয়ে গেছে।=This exam date has passed.|রুটিনের সাথে তারিখ মিলিয়ে নিন।=Check the date against your routine.|তারিখটি আনুমানিক, রুটিন বের হলে বদলে দিন।=The date is approximate. Update it when the routine is out.|স্টাডি রুম খুলুন=Open study room|ভাষা (Language)=Language (ভাষা)|লেখার রং=Text color|আগের রং=Previous color|ব্লক=Block|Ping! পড়তে বসো=Ping! Go study|আপনাকে পড়তে ডাকছে!=is calling you to study!|ডিফল্ট চেহারায় ফিরুন (সাদা)=Back to default look (white)|স্বাগতম=Welcome|আপনার অ্যাকাউন্টে লগইন করুন=Log in to your account|নাম লিখুন=Enter name|মোবাইল নম্বর=Mobile Number|পাসওয়ার্ড=Password|পাসওয়ার্ড লিখুন=Enter password|পাসওয়ার্ড ভুলে গেছেন?=Forgot password?|লগইন করুন=Log in|অথবা=or|Google দিয়ে চালিয়ে যান=Continue with Google|অ্যাকাউন্ট নেই?=No account?|নতুন অ্যাকাউন্ট খুলুন=Create new account|ইন্টারনেট চালু করে অ্যাপটা আবার খুলুন।=Connect to the internet and reopen the app.|নতুন অ্যাকাউন্ট তৈরি করুন=Create a new account|অ্যাকাউন্ট খুলুন=Sign up|অ্যাকাউন্ট আছে?=Have an account?|মোবাইল অ্যাকাউন্টের পাসওয়ার্ড এখনো রিসেট করা যায় না। Google দিয়ে খোলা অ্যাকাউন্ট হলে নিচের Google বাটন চাপুন।=Mobile account passwords cannot be reset yet. For Google accounts, use the Google button below.|সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।=Enter a valid 11-digit mobile number.|পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।=Password needs at least 6 characters.|আপনার নাম লিখুন।=Enter your name.|এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।=This number already has an account. Log in.|অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার করুন।=Too many attempts. Try again later.|নম্বর বা পাসওয়ার্ড ঠিক নয়।=Wrong number or password.` : `Study Report=পড়ার রিপোর্ট|Name=নাম|TIME=সময়|CHAPTER=অধ্যায়|DURATION=স্থায়িত্ব|Total studied=মোট পড়েছেন|Completed=সম্পন্ন|Not completed=অসম্পূর্ণ|Exam passed=পরীক্ষা শেষ|To-do=কাজ`).split('|')) { const [k, v] = p.split('='); map.set(k, v); }
   if (EN) rules.push([/^অ্যাকাউন্ট খোলা যায়নি: /, 'Could not create account: '], [/এবং এর আজকের পড়ার সময় মুছে যাবে। ডিলিট করবেন\?/, "and today's study time will be deleted. Continue?"], [/বিষয়ের নতুন অধ্যায়:/, 'new chapter:'], [/^(\d+)টির মধ্যে (\d+)টি কাজ শেষ$/, '$2 of $1 tasks done'], [/^আর (\d+)টি বাকি$/, '$1 left'], [/^আগের বাকি (\d+)টি কাজ আজ আনুন$/, 'Move $1 older tasks to today'], [/^কত মিনিট পড়েছেন\? \(সর্বোচ্চ (\d+)/, 'How many minutes? (max $1'], [/^১ থেকে (\d+) এর মধ্যে ইংরেজি সংখ্যা দিন।/, 'Enter a number from 1 to $1.'], [/^আগে (.*) এর টাইমার Pause করুন।/, 'Pause the $1 timer first.'], [/^পরীক্ষার /, 'Exam: ']);
   else rules.push([/^Studied (\d+) times?$/, '$1 বার পড়েছেন'], [/^Total (.*)$/, 'মোট $1'], [/^(\d+) days left$/, '$1 দিন বাকি'], [/^Goal (.*) · Studied (.*)$/, 'লক্ষ্য $1 · পড়েছেন $2'], [/^Generated: /, 'তৈরি: ']);
   const tr = text => {
@@ -1988,7 +1988,7 @@ body #addF .fr button.soft { background:none; color:#111827; border:2px solid #1
       data.lastPing = d.id; save();
       const body = `${p.names[m.from] || 'বন্ধু'} আপনাকে পড়তে ডাকছে!`;
       navigator.vibrate?.(400);
-      if (window.Notification?.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('FocusNest', { body, icon: 'icon-192-v2.png' }));
+      if (window.Notification?.permission === 'granted') navigator.serviceWorker.ready.then(r => r.showNotification('Study Spire', { body, icon: 'icon-192-v2.png' }));
       else alert(body);
     }, () => { delete listening[p.id]; });
   }
@@ -2160,7 +2160,7 @@ body.dark #report:not(.page1) :is(.stats b, th, .r-total) { color:#f1f5f9; }
 #gate label, #gate #gAsk, #gate .foot small { color:#8b4513 !important; }
 </style>
 <div id="gate">
-  <div class="top"><span class="logo">FocusNest</span><h2>স্বাগতম</h2><p id="gSub">আপনার অ্যাকাউন্টে লগইন করুন</p></div>
+  <div class="top"><span class="logo">Study Spire</span><h2>স্বাগতম</h2><p id="gSub">আপনার অ্যাকাউন্টে লগইন করুন</p></div>
   <div class="sheet">
     <label id="gNameL" for="gName" hidden>আপনার নাম</label><input id="gName" maxlength="40" placeholder="নাম লিখুন" hidden>
     <label for="gPhone">মোবাইল নম্বর</label><input id="gPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="tel-national">
@@ -2497,7 +2497,7 @@ body.dark #lbRound { color:#f1f5f9; }
     } else if (act === 'closed') {
       alert((data.closed || []).map(x => `${title(x)}: ${duration(x.sec)}`).join('\n') || L('কোনো বন্ধ চ্যালেঞ্জ নেই।', 'No closed challenges.'));
     } else if (act === 'share') {
-      const text = c ? `FocusNest: ${title(c)}, ${duration(sum(c))}` : 'FocusNest';
+      const text = c ? `Study Spire: ${title(c)}, ${duration(sum(c))}` : 'Study Spire';
       if (navigator.share) navigator.share({ text }).catch(() => {});
       else navigator.clipboard.writeText(text).then(() => alert(L('কপি হয়েছে।', 'Copied.')));
     } else if (act === 'more') {
@@ -2545,7 +2545,7 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
 (() => {
   const EN = data.lang === 'en';
   const list = `স্বাগতম=Welcome|আপনার নাম দিন=Add your name|আপনার অ্যাকাউন্টে লগইন করুন=Log in to your account|নতুন অ্যাকাউন্ট তৈরি করুন=Create a new account|আপনার নাম=Your name|নাম লিখুন=Enter name|মোবাইল নম্বর=Mobile number|পাসওয়ার্ড=Password|পাসওয়ার্ড লিখুন=Enter password|পাসওয়ার্ড ভুলে গেছেন?=Forgot password?|লগইন করুন=Log in|অথবা=Or|Google দিয়ে চালিয়ে যান=Continue with Google|অ্যাকাউন্ট নেই?=No account?|অ্যাকাউন্ট আছে?=Have an account?|নতুন অ্যাকাউন্ট খুলুন=Create new account|অ্যাকাউন্ট খুলুন=Sign up|সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন।=Enter a valid 11-digit mobile number.|পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।=Password needs at least 6 characters.|আপনার নাম লিখুন।=Enter your name.|এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করুন।=This number already has an account. Log in.|নম্বর বা পাসওয়ার্ড ঠিক নয়।=Wrong number or password.|লগআউট=Log out|Google দিয়ে লগইন করুন=Log in with Google|লগআউট করলে এই ফোন থেকে প্রোফাইল ও পড়ার হিসাব মুছে যাবে। আবার লগইন করলে ফিরে আসবে। চালিয়ে যাবেন?=Logging out removes your profile and study records from this phone. They return when you log in again. Continue?|অনলাইনে সেভ নিশ্চিত করা যায়নি, তাই লগআউট করা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।=Could not confirm the online save, so you were not logged out. Check your internet and try again.|অপেক্ষা করুন…=Please wait…|আপনি লগইন করেননি।=You are not logged in.|বন্ধুদের আমার পড়ার স্ট্যাটাস দেখাও=Show friends my study status|নোটিফিকেশন=Notifications|🔔 নোটিফিকেশন চালু করুন=🔔 Turn on notifications|মেসেজ লিখুন=Write a message|পাঠান=Send|মেসেজ=Message|বন্ধু যোগ করুন=Add friend|সাপ্তাহিক লিডারবোর্ড=Weekly leaderboard|লিডারবোর্ড=Leaderboard|এই সপ্তাহ=This week|গত সপ্তাহ=Last week|বন্ধুদের মধ্যে র‍্যাঙ্কিং=Ranking among friends|র‍্যাঙ্কিংয়ে অংশ নিন=Join the ranking|বেশি পড়ুন, উপরে উঠুন!=Study more, rank higher!|এখন পড়ছে=Studying now|এই মুহূর্তে কোনো বন্ধু পড়ছে না।=No friend is studying right now.|এখন কোনো বন্ধু পড়ছে না।=No friend is studying now.|থিম=Theme|ডিফল্ট=Default|আগের মেসেজ দেখুন=Show older messages|টাইপ করছে…=Typing…|🟢 এখন অ্যাক্টিভ=🟢 Active now|মেন্যু=Menu|আরও অপশন=More options|🎯 স্টাডি রুম খুলুন=🎯 Open study room|−৫ মিনিট=−5 min|+৫ মিনিট=+5 min|গোল ঘড়ি=Round clock|বালিঘড়ি=Hourglass|ব্যাচ=Batch|ব্যাচ বাছুন=Choose batch|📖 নতুন অধ্যায় যোগ করুন=📖 Add chapter|✏️ নাম এডিট করুন=✏️ Rename|🗑️ ডিলিট করুন=🗑️ Delete`;
-  const only = `Your ID=আপনার আইডি|Copy User Id=আইডি কপি করুন|▦ Qr Code=▦ কিউআর কোড|📷 Camera Scan=📷 ক্যামেরা স্ক্যান|Close=বন্ধ করুন|Back=ফিরে যান|‹ Back=‹ ফিরে যান|Friend's=বন্ধুদের|Friends=বন্ধু|Add friend=বন্ধু যোগ করুন|Friend’s ID=বন্ধুর আইডি|Paste friend ID here=বন্ধুর আইডি এখানে দিন|Send request=অনুরোধ পাঠান|Leaderboard=লিডারবোর্ড|LEADERBOARD=লিডারবোর্ড|Study more, rank higher!=বেশি পড়ুন, উপরে উঠুন!|Friend requests=বন্ধুত্বের অনুরোধ|No new requests.=নতুন অনুরোধ নেই।|Friend suggestions=বন্ধুর পরামর্শ|Remove=সরান|Reject=বাতিল|Accept=গ্রহণ|Active=অ্যাক্টিভ|Offline=অফলাইন|Ping!=পিং!|Tap + to add a friend.=+ চেপে বন্ধু যোগ করুন।|Wants to be your friend=আপনার বন্ধু হতে চায়|Unsend=মেসেজ ফেরত নিন|Not sent=পাঠানো হয়নি|Options=অপশন|Today=আজ|Total study=মোট পড়া|✏️ Edit=✏️ এডিট|📤 Share=📤 শেয়ার|Timer=টাইমার|Tasks=কাজ|Report=রিপোর্ট|Profile=প্রোফাইল|Study Report=স্টাডি রিপোর্ট|Name=নাম|Total studied=মোট পড়েছেন|Goal=লক্ষ্য|Subjects=বিষয়|Total time=মোট সময়|TIME=সময়|CHAPTER=অধ্যায়|DURATION=ব্যাপ্তি|Time=সময়|Chapter=অধ্যায়|Duration=ব্যাপ্তি|FocusNest • Created by Musfiq Kazi=FocusNest • তৈরি করেছেন Musfiq Kazi|Developed By Musfiq Kazi=তৈরি করেছেন Musfiq Kazi`;
+  const only = `Your ID=আপনার আইডি|Copy User Id=আইডি কপি করুন|▦ Qr Code=▦ কিউআর কোড|📷 Camera Scan=📷 ক্যামেরা স্ক্যান|Close=বন্ধ করুন|Back=ফিরে যান|‹ Back=‹ ফিরে যান|Friend's=বন্ধুদের|Friends=বন্ধু|Add friend=বন্ধু যোগ করুন|Friend’s ID=বন্ধুর আইডি|Paste friend ID here=বন্ধুর আইডি এখানে দিন|Send request=অনুরোধ পাঠান|Leaderboard=লিডারবোর্ড|LEADERBOARD=লিডারবোর্ড|Study more, rank higher!=বেশি পড়ুন, উপরে উঠুন!|Friend requests=বন্ধুত্বের অনুরোধ|No new requests.=নতুন অনুরোধ নেই।|Friend suggestions=বন্ধুর পরামর্শ|Remove=সরান|Reject=বাতিল|Accept=গ্রহণ|Active=অ্যাক্টিভ|Offline=অফলাইন|Ping!=পিং!|Tap + to add a friend.=+ চেপে বন্ধু যোগ করুন।|Wants to be your friend=আপনার বন্ধু হতে চায়|Unsend=মেসেজ ফেরত নিন|Not sent=পাঠানো হয়নি|Options=অপশন|Today=আজ|Total study=মোট পড়া|✏️ Edit=✏️ এডিট|📤 Share=📤 শেয়ার|Timer=টাইমার|Tasks=কাজ|Report=রিপোর্ট|Profile=প্রোফাইল|Study Report=স্টাডি রিপোর্ট|Name=নাম|Total studied=মোট পড়েছেন|Goal=লক্ষ্য|Subjects=বিষয়|Total time=মোট সময়|TIME=সময়|CHAPTER=অধ্যায়|DURATION=ব্যাপ্তি|Time=সময়|Chapter=অধ্যায়|Duration=ব্যাপ্তি|Study Spire • Created by Musfiq Kazi=Study Spire • তৈরি করেছেন Musfiq Kazi|Developed By Musfiq Kazi=তৈরি করেছেন Musfiq Kazi`;
   const map = new Map();
   if (EN) for (const p of list.split('|')) { const [bn, en] = p.split('='); map.set(bn, en); }
   else for (const p of only.split('|')) { const [en, bn] = p.split('='); map.set(en, bn); }
@@ -2592,7 +2592,7 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
   const bar = document.createElement('div');
   bar.setAttribute('data-html2canvas-ignore', '');
   bar.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;z-index:9999;display:none;gap:8px';
-  bar.innerHTML = '<button style="flex:1;padding:12px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-weight:700">📲 FocusNest অ্যাপ ইনস্টল করুন</button><button aria-label="বন্ধ" style="padding:12px;border:0;border-radius:12px;background:#374151;color:#fff">✕</button>';
+  bar.innerHTML = '<button style="flex:1;padding:12px;border:0;border-radius:12px;background:#0f766e;color:#fff;font-weight:700">📲 Study Spire অ্যাপ ইনস্টল করুন</button><button aria-label="বন্ধ" style="padding:12px;border:0;border-radius:12px;background:#374151;color:#fff">✕</button>';
   document.body.appendChild(bar);
   const [install, close] = bar.children;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; bar.style.display = 'flex'; });
