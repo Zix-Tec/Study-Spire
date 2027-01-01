@@ -129,7 +129,7 @@ const isLive = u => u.studying && Date.now() < (u.studying.end || Infinity) && D
 function notify(u) {
   const text = `${u.name} পড়তে বসেছে 📚 ${u.studying.subject}`;
   if ('Notification' in window && Notification.permission === 'granted')
-    navigator.serviceWorker.ready.then(r => r.showNotification('FocusNest', { body: text, icon: 'icon-192-v2.png' }));
+    navigator.serviceWorker.ready.then(r => r.showNotification('Study Spire', { body: text, icon: 'icon-192-v2.png' }));
 }
 
 function unwatch(id) {
@@ -950,7 +950,7 @@ html body #me #gear { position:absolute; top:-60px; right:0; width:44px; height:
     if (title) {
       const L = (bn, en) => data.lang === 'en' ? en : bn;
       title.textContent = me.classList.contains('sets') && me.offsetParent ? L('সেটিংস', 'Settings')
-        : me.offsetParent ? L('প্রোফাইল', 'Profile') : $('home')?.classList.contains('on') ? L('টাইমার', 'Timer') : 'FocusNest';
+        : me.offsetParent ? L('প্রোফাইল', 'Profile') : $('home')?.classList.contains('on') ? L('টাইমার', 'Timer') : 'Study Spire';
     }
   }));
   $('gear').onclick = () => {
