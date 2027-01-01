@@ -3072,8 +3072,17 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
       } catch (e) { console.warn(e); }
       if (asked || !OneSignal.Notifications.isPushSupported() || OneSignal.User.PushSubscription.optedIn) return;
       asked = true;
+      // অনুমতি আগে থেকেই থাকলে আর জিজ্ঞেস না করে চুপচাপ চালু করা
+      const perm = window.Notification?.permission;
+      if (perm === 'granted') return OneSignal.User.PushSubscription.optIn();
+      if (perm === 'denied') return;
+      // একবার দেখালে পরের ৩০ দিন আর দেখাবে না
+      let last = 0;
+      try { last = Number(localStorage.getItem('pushAskedAt')) || 0; } catch (e) {}
+      if (Date.now() - last < 30 * 24 * 60 * 60 * 1000) return;
       const ask = () => {
         if (document.getElementById('fnDlg') || !document.getElementById('splash')?.classList.contains('hide')) return setTimeout(ask, 1000);
+        try { localStorage.setItem('pushAskedAt', Date.now()); } catch (e) {}
         const en = data.lang === 'en';
         fnDialog(en ? 'Turn on notifications?' : 'নোটিফিকেশন চালু করবেন?', en ? 'Know when your friends start studying.' : 'বন্ধু পড়তে বসলে সাথে সাথে জানতে পারবেন।',
           en ? 'Turn on' : 'চালু করুন', () => OneSignal.User.PushSubscription.optIn(), en ? 'Later' : 'পরে');
