@@ -1,6 +1,6 @@
 {
-  "name": "FocusNest",
-  "short_name": "FocusNest",
+  "name": "Study Spire",
+  "short_name": "Study Spire",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
