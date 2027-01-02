@@ -2627,6 +2627,24 @@ body:not(.dark) nav::before { background:linear-gradient(180deg,#f1eeff,#e7e2ff)
 <style>/* কাজ ট্যাবে পরিকল্পনা ও কাজের তালিকা লুকানো; টাইমারের To-Do List-এ আগের মতোই থাকবে */
 body > #todo > .t-top, body > #todo > .box:not(#dayCard), body > #todo > .t-act { display:none !important; }</style>
 <style>
+#chClosed { position:fixed; inset:0; z-index:997; overflow-y:auto; overscroll-behavior:contain; background:#fff; color:#111; text-shadow:none; -webkit-text-stroke:0; }
+#chClosed * { box-sizing:border-box; }
+#chClosed button { width:auto; height:auto; min-width:0; min-height:0; margin:0; padding:0; border:0; box-shadow:none; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+#chClosed svg { margin:0; flex:none; }
+#chClosed .cc-in { max-width:460px; margin:0 auto; padding:18px 18px 40px; }
+#chClosed .cc-head { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+#chClosed h2 { flex:1; margin:0; font-size:21px; font-weight:500; }
+#chClosed .cc-x { width:36px; height:36px; border:2px solid #111; border-radius:12px; }
+#chClosed .cc-all { color:#f44336; font-weight:800; }
+#chClosed .cc { border:1px solid #ccc; border-radius:10px; padding:16px 16px 22px; }
+#chClosed .cc-top { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+#chClosed .cc-top div { flex:1; }
+#chClosed .cc-bar { border:1px solid #ccc; border-radius:14px; padding:6px 12px; box-shadow:inset 0 0 6px rgba(0,0,0,.25); }
+#chClosed .cc-bar b { margin-left:8px; color:#fff; text-shadow:0 0 3px #0b4f8a; }
+#chClosed .cc-bar span { margin-left:8px; }
+#chClosed .cc-del { display:block; margin:6px 0 26px auto; padding:9px 30px; border-radius:30px; color:#f44336; font-weight:800; box-shadow:0 2px 7px rgba(0,0,0,.25); }
+</style>
+<style>
 #chNew { position:fixed; inset:0; z-index:998; overflow-y:auto; overscroll-behavior:contain; background:#fff; color:#111; text-shadow:none; -webkit-text-stroke:0; }
 #chNew * { box-sizing:border-box; }
 #chNew button { width:auto; height:auto; min-width:0; min-height:0; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; color:inherit; font:inherit; cursor:pointer; }
@@ -2730,8 +2748,9 @@ body.dark #lbRound { color:#f1f5f9; }
   $('dPen').innerHTML = L('এডিট', 'Edit');
   $('dShare').innerHTML = icon(NET, 20, '#fff', '#fff') + L('শেয়ার', 'Share');
   const bar = (sec, c) => {
-    const p = Math.min(100, Math.floor(sec / (c.h * 36)));
-    return `<div class="ch-bar" style="background:linear-gradient(90deg,#7cc0fa ${p}%,#fff ${p}%)"><b>${p}% ${L('অর্জিত', 'achieved')}</b> (${short(Math.max(0, c.h * 3600 - sec))} ${L('বাকি', 'left')})</div>`;
+    const p = Math.floor(sec / (c.h * 36)), w = Math.min(100, p);
+    const note = p > 100 ? L(`${(p - 100).toLocaleString('bn-BD')}% বেশি`, `${p - 100}% extra`) : `${short(Math.max(0, c.h * 3600 - sec))} ${L('বাকি', 'left')}`;
+    return `<div class="ch-bar" style="background:linear-gradient(90deg,#7cc0fa ${w}%,#fff ${w}%)"><b>${p}% ${L('অর্জিত', 'achieved')}</b> (${note})</div>`;
   };
   const title = c => `${c.h}h (${nice(c.from)} - ${nice(c.to)})`;
   const set = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };
@@ -2841,9 +2860,46 @@ body.dark #lbRound { color:#f1f5f9; }
     set($('chFriends'), cards ? `<h2>${L('বন্ধুদের চ্যালেঞ্জ', 'Friends’ Challenges')}</h2>${cards}` : '');
   };
   // নতুন চ্যালেঞ্জ স্ক্রিন
-  const openChallenge = editing => {
+  // বন্ধ হওয়া চ্যালেঞ্জের তালিকা
+  const showClosed = () => {
+    let el = $('chClosed');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'chClosed';
+      document.body.append(el);
+      el.onclick = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const act = b.dataset.c, i = Number(b.dataset.i);
+        if (act === 'close') return el.remove();
+        if (act === 'edit') return openChallenge(true, data.closed[i]);
+        if (act === 'del') {
+          if (!confirm(L('এই চ্যালেঞ্জটি মুছবেন?', 'Delete this challenge?'))) return;
+          data.closed.splice(i, 1);
+        }
+        if (act === 'all') {
+          if (!confirm(L('সব বন্ধ চ্যালেঞ্জ মুছবেন?', 'Delete all closed challenges?'))) return;
+          data.closed = [];
+        }
+        save(); showClosed();
+      };
+    }
+    const list = data.closed || [];
+    const cards = list.map((c, i) => {
+      const p = Math.floor((c.sec || 0) / (c.h * 36));
+      const extra = p > 100 ? ' ' + L(`(${(p - 100).toLocaleString('bn-BD')}% বেশি)`, `(${p - 100}% extra)`) : '';
+      const note = p >= 100 ? `<b>${L('চ্যালেঞ্জ সম্পন্ন!', 'Challenge cleared!')}${extra}</b>` : `<span>(${short(Math.max(0, c.h * 3600 - (c.sec || 0)))} ${L('বাকি', 'left')})</span>`;
+      return `<div class="cc"><div class="cc-top">${icon('<path d="M21 12a9 9 0 1 1-4-7.5M8 11l4 4 9-10"/>', 24, 'none', '#2196f3')}<div>${title(c)}</div><button data-c="edit" data-i="${i}" aria-label="${L('এডিট', 'Edit')}">${icon(PEN, 24)}</button></div>
+        <div class="cc-bar" style="background:linear-gradient(90deg,#5fb2f7 ${Math.min(100, p)}%,#fff ${Math.min(100, p)}%)">${p}% ${L('অর্জিত!', 'achieved!')} ${note}</div></div>
+        <button class="cc-del" data-c="del" data-i="${i}">🗑 ${L('মুছুন', 'Delete')}</button>`;
+    }).reverse().join('');
+    el.innerHTML = `<div class="cc-in"><div class="cc-head"><button class="cc-x" data-c="close" aria-label="${L('বন্ধ করুন', 'Close')}">✕</button><h2>${L('বন্ধ', 'Closed')} (${list.length.toLocaleString(L('bn-BD', 'en-US'))})</h2>${list.length ? `<button class="cc-all" data-c="all">${L('সব মুছুন', 'Delete all')}</button>` : ''}</div>
+      ${cards || `<p>${L('কোনো বন্ধ চ্যালেঞ্জ নেই।', 'No closed challenges.')}</p>`}</div>`;
+  };
+
+  const openChallenge = (editing, past) => {
     $('chNew')?.remove();
-    const old = data.challenge;
+    const old = past || data.challenge;
     const toDate = k => new Date(k + 'T00:00');
     const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -2851,7 +2907,8 @@ body.dark #lbRound { color:#f1f5f9; }
     const monday = add(today, -((today.getDay() + 6) % 7));
     let mode = editing ? 'custom' : 'week';
     let from = editing ? old.from : key(monday), to = editing ? old.to : key(add(monday, 6));
-    let view = toDate(from), picking = false;
+    // আজ চ্যালেঞ্জের সময়ের মধ্যে থাকলে চলতি মাস দেখাবে
+    let view = key(new Date()) >= from && key(new Date()) <= to ? new Date() : toDate(from), picking = false;
     let hours = Math.min(1000, Math.max(1, Math.round(old?.h || 3)));
     const hidden = data.hiddenSubjects || [];
     const names = [...new Set([...(data.subjects || []).filter(x => !hidden.includes(x)), ...(editing ? old.subjects || [] : [])])];
@@ -2905,8 +2962,10 @@ body.dark #lbRound { color:#f1f5f9; }
         const next = { h: hours, from, to };
         if (names.some(n => !chosen.has(n))) next.subjects = [...chosen];
         if (!editing && data.challenge) (data.closed ||= []).push({ ...data.challenge, sec: sum(data.challenge) });
-        data.challenge = next;
+        if (past) data.closed[data.closed.indexOf(past)] = { ...next, sec: sum(next) };
+        else data.challenge = next;
         save(); el.remove(); draw();
+        if (past) showClosed();
         return;
       }
       if (act === 'hour') return q('.cn-wheel').scrollTo({ top: (Number(v) - 1) * 40, behavior: 'smooth' });
@@ -2914,7 +2973,7 @@ body.dark #lbRound { color:#f1f5f9; }
       if (act === 'next') view = new Date(view.getFullYear(), view.getMonth() + 1, 1);
       if (act === 'mode') {
         mode = v; picking = false;
-        if (v === 'week') { from = key(monday); to = key(add(monday, 6)); view = toDate(from); }
+        if (v === 'week') { from = key(monday); to = key(add(monday, 6)); view = new Date(); }
         if (v === 'month') { view = new Date(today.getFullYear(), today.getMonth(), 1); from = key(view); to = key(new Date(today.getFullYear(), today.getMonth() + 1, 0)); }
       }
       if (act === 'day') {
@@ -2941,7 +3000,7 @@ body.dark #lbRound { color:#f1f5f9; }
     if (act === 'edit') {
       openChallenge(!b.closest('.ch-btns') && !!c);
     } else if (act === 'closed') {
-      alert((data.closed || []).map(x => `${title(x)}: ${duration(x.sec)}`).join('\n') || L('কোনো বন্ধ চ্যালেঞ্জ নেই।', 'No closed challenges.'));
+      showClosed();
     } else if (act === 'share') {
       const today = (data.days[dayKey(new Date())] || []).reduce((t, x) => t + x.sec, 0);
       await shareCard({ name: data.name || 'Student', photo: localStorage.getItem('zixNotePhoto'), ch: c, sec: c ? sum(c) : today });
