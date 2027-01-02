@@ -99,7 +99,7 @@ th:last-child, td:last-child { text-align: right; }
 <body>
 <script>
 /* সুন্দর নোটিফিকেশন বক্স */
-window.fnDialog = (title, msg, actionText, action, cancelText) => {
+window.fnDialog = (title, msg, actionText, action, cancelText, onCancel) => {
   document.getElementById('fnDlg')?.remove();
   const en = typeof data !== 'undefined' && data.lang === 'en';
   const wrap = document.createElement('div');
@@ -119,10 +119,13 @@ window.fnDialog = (title, msg, actionText, action, cancelText) => {
     b.onclick = e => { e.stopPropagation(); wrap.remove(); fn?.(); };
     row.append(b);
   };
-  if (action) { add(cancelText || (en ? 'Cancel' : 'বাতিল'), '#2196f3'); add(actionText, '#ff3b30', action); }
+  if (action) { add(cancelText || (en ? 'Cancel' : 'বাতিল'), '#2196f3', onCancel); add(actionText, '#ff3b30', action); }
   else add(en ? 'OK' : 'ঠিক আছে', '#2196f3');
   document.body.append(wrap);
 };
+// ব্রাউজারের কালো confirm বক্সের বদলে সাদা বক্স
+window.fnConfirm = m => new Promise(done => fnDialog('Study Spire', String(m),
+  typeof data !== 'undefined' && data.lang === 'en' ? 'OK' : 'ঠিক আছে', () => done(true), null, () => done(false)));
 window.alert = m => fnDialog('Study Spire', String(m));
 </script>
 <script>
@@ -391,8 +394,8 @@ $('tasks').onclick = e => {
 
 $('close').onclick = () => $('modal').style.display = 'none';
 
-$('reset').onclick = () => {
-  if (!confirm('সব পড়াশোনার ডাটা মুছে ফেলবেন?')) return;
+$('reset').onclick = async () => {
+  if (!await fnConfirm('সব পড়াশোনার ডাটা মুছে ফেলবেন?')) return;
   data.days = {};
   data.todos = {};
   data.running = null;
@@ -614,12 +617,12 @@ nav { border:0; } nav button { color:#64748b; }
       <button data-drop="${esc(c)}" aria-label="অধ্যায় মুছুন">✕</button></div>`).join('');
   };
   const openMenu = name => { picked = name; $('menuName').textContent = name; listChapters(); $('menu').hidden = false; };
-  $('chapList').onclick = e => {
+  $('chapList').onclick = async e => {
     const b = e.target.closest('button');
     if (!b) return;
     const { use, drop } = b.dataset;
     if (use) { data.chapters[picked] = use; done(); return; }
-    if (!confirm(`"${drop}" অধ্যায়টি তালিকা থেকে সরাবেন?`)) return;
+    if (!await fnConfirm(`"${drop}" অধ্যায়টি তালিকা থেকে সরাবেন?`)) return;
     data.chapterList[picked] = chaptersOf(picked).filter(c => c !== drop);
     if (data.chapters[picked] === drop) delete data.chapters[picked];
     save(); draw(); listChapters();
@@ -652,9 +655,9 @@ nav { border:0; } nav button { color:#64748b; }
     done();
   };
 
-  $('remove').onclick = () => {
+  $('remove').onclick = async () => {
     if (data.running?.subject === picked) return alert('আগে টাইমার বন্ধ করুন।');
-    if (!confirm(`"${picked}" এবং এর আজকের পড়ার সময় মুছে যাবে। ডিলিট করবেন?`)) return;
+    if (!await fnConfirm(`"${picked}" এবং এর আজকের পড়ার সময় মুছে যাবে। ডিলিট করবেন?`)) return;
     const k = dayKey(new Date());
     data.subjects = data.subjects.filter(x => x !== picked);
     if (data.hiddenSubjects) data.hiddenSubjects = data.hiddenSubjects.filter(x => x !== picked);
@@ -907,7 +910,7 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
       const d = JSON.parse(await file.text());
       if (!d || !d.days || !Object.values(d.days).every(Array.isArray)) throw 0;
       if (!['SSC', 'HSC', 'Admission'].includes(d.level)) d.level = 'HSC';
-      if (!confirm('এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?')) return;
+      if (!await fnConfirm('এখনকার ডাটার জায়গায় ব্যাকআপের ডাটা বসবে। চালিয়ে যাবেন?')) return;
       window.fnLeaving = true;
       localStorage.setItem(KEY, JSON.stringify(d));
       (sessionStorage.setItem('fnAuto', '1'), location.reload());
@@ -925,9 +928,9 @@ body.dark { color-scheme:dark; } body.dark #report { color:#1f2937; color-scheme
 
   me.insertAdjacentHTML('beforeend', '<input type="file" id="pFile" accept="image/*" hidden>');
   const PHOTO = 'zixNotePhoto';
-  head.onclick = e => {
+  head.onclick = async e => {
     if (e.target.closest('.p-av')) $('pFile').click();
-    else if (e.target.closest('.p-del') && confirm('প্রোফাইল ছবি সরাবেন?')) { localStorage.removeItem(PHOTO); draw(); }
+    else if (e.target.closest('.p-del') && await fnConfirm('প্রোফাইল ছবি সরাবেন?')) { localStorage.removeItem(PHOTO); draw(); }
   };
   $('pFile').onchange = e => {
     const file = e.target.files[0];
@@ -1226,8 +1229,8 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
     data.todos[old] = data.todos[old].filter(t => t.done);
     refresh();
   };
-  $('tClear').onclick = () => {
-    if (!confirm('শেষ হওয়া কাজগুলো মুছবেন?')) return;
+  $('tClear').onclick = async () => {
+    if (!await fnConfirm('শেষ হওয়া কাজগুলো মুছবেন?')) return;
     data.todos[dayKey(new Date())] = today().filter(t => !t.done);
     refresh();
   };
@@ -1290,9 +1293,9 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
   $('dPrev').onclick = () => { back++; draw(); };
   $('dNext').onclick = () => { if (back) back--; draw(); };
   $('dPen').onclick = () => $('dayEdit').hidden = !$('dayEdit').hidden;
-  $('dSessions').onclick = e => {
+  $('dSessions').onclick = async e => {
     const i = e.target.dataset.rm;
-    if (i === undefined || !confirm('এই পড়ার সময়টি মুছবেন?')) return;
+    if (i === undefined || !await fnConfirm('এই পড়ার সময়টি মুছবেন?')) return;
     data.days[key()].splice(i, 1);
     save(); render(); draw();
   };
@@ -2357,8 +2360,8 @@ body.dark #report:not(.page1) :is(.stats b, th, .r-total) { color:#f1f5f9; }
   if (!at) return;
   at.insertAdjacentHTML('afterend', `<button class="wide gray" id="themeReset" style="margin-top:12px !important">${data.lang === 'en' ? 'Back to default look (white)' : 'ডিফল্ট চেহারায় ফিরুন (সাদা)'}</button>`);
   // শুধু চেহারা বদলায়; পড়ার হিসাব আর প্রোফাইল ঠিক থাকে
-  $('themeReset').onclick = () => {
-    if (!confirm(data.lang === 'en' ? 'Remove your background photo and theme settings?' : 'ব্যাকগ্রাউন্ড ছবি ও থিমের পরিবর্তন সরাবেন?')) return;
+  $('themeReset').onclick = async () => {
+    if (!await fnConfirm(data.lang === 'en' ? 'Remove your background photo and theme settings?' : 'ব্যাকগ্রাউন্ড ছবি ও থিমের পরিবর্তন সরাবেন?')) return;
     for (const k of ['color', 'style', 'dark', 'tc', 'fw', 'glass', 'blur']) delete data[k];
     localStorage.removeItem('zixNoteBg');
     save(); (sessionStorage.setItem('fnAuto', '1'), location.reload());
@@ -2610,7 +2613,7 @@ body:not(.dark) nav::before { background:linear-gradient(180deg,#f1eeff,#e7e2ff)
     line(p.names[other(p)] || 'Student', 20);
     button('Profile', () => profile(p));
     button('Unfriend', async () => {
-      if (!confirm(`${p.names[other(p)] || 'এই বন্ধু'}-কে Unfriend করবেন?`)) return;
+      if (!await fnConfirm(`${p.names[other(p)] || 'এই বন্ধু'}-কে Unfriend করবেন?`)) return;
       close();
       try { await db.doc(`pairs/${p.id}`).delete(); } catch (err) { fail(err); }
     }, true);
@@ -2877,18 +2880,18 @@ body.dark #lbRound { color:#f1f5f9; }
       el = document.createElement('div');
       el.id = 'chClosed';
       document.body.append(el);
-      el.onclick = e => {
+      el.onclick = async e => {
         const b = e.target.closest('button');
         if (!b) return;
         const act = b.dataset.c, i = Number(b.dataset.i);
         if (act === 'close') return el.remove();
         if (act === 'edit') return openChallenge(true, data.closed[i]);
         if (act === 'del') {
-          if (!confirm(L('এই চ্যালেঞ্জটি মুছবেন?', 'Delete this challenge?'))) return;
+          if (!await fnConfirm(L('এই চ্যালেঞ্জটি মুছবেন?', 'Delete this challenge?'))) return;
           data.closed.splice(i, 1);
         }
         if (act === 'all') {
-          if (!confirm(L('সব বন্ধ চ্যালেঞ্জ মুছবেন?', 'Delete all closed challenges?'))) return;
+          if (!await fnConfirm(L('সব বন্ধ চ্যালেঞ্জ মুছবেন?', 'Delete all closed challenges?'))) return;
           data.closed = [];
         }
         save(); showClosed();
