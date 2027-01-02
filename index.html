@@ -1417,7 +1417,14 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
     try {
       render();
       report.classList.add('page1');
-      const shot = await html2canvas(report, { scale: 2, backgroundColor: '#ffffff', windowWidth: 700 });
+      // পাতার দুই পাশে ফাঁকা না থাকে, তাই রিপোর্টকে A4-এর অনুপাত অনুযায়ী চওড়া করা হয়
+      let wide = 620;
+      for (let i = 0; i < 4; i++) {
+        report.style.width = wide + 'px';
+        wide = Math.max(620, Math.ceil(report.offsetHeight * 1240 / 1754));
+      }
+      report.style.width = wide + 'px';
+      const shot = await html2canvas(report, { scale: 2, backgroundColor: '#ffffff', windowWidth: wide + 80 });
       // A4 মাপের একটা পৃষ্ঠায় পুরো রিপোর্ট বসানো হয়
       const page = document.createElement('canvas'), x = page.getContext('2d');
       page.width = 1240;
@@ -1434,6 +1441,7 @@ body[data-ts=ring] #timer { width:240px; height:240px; margin:14px auto; border:
       alert('ছবি তৈরি করা যায়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।');
     } finally {
       report.classList.remove('page1');
+      report.style.width = '';
       btn.disabled = false;
       btn.textContent = label;
     }
@@ -1741,7 +1749,7 @@ body.dark #pEdit { background:#0b1220; }
 (() => {
   let mode = 'timer', noise, ctx;
   const at = (min, r) => [150 + r * Math.sin(min / 120 * 2 * Math.PI), 150 - r * Math.cos(min / 120 * 2 * Math.PI)];
-  let MAX = data.dialMax || 120, look = data.look || 'round';
+  let MAX = data.dialMax || 120, look = data.look === 'cw' ? 'cw' : 'round';
   const marks = () => { let h = ''; for (let m = 0; m < 120; m += 10) { const [x, y] = at(m, 115); h += `<text x="${x}" y="${y + 5}">${m * MAX / 120}</text>`; } $('rNums').innerHTML = h; };
   marks();
   $('toggle').insertAdjacentHTML('afterend', '<button class="wide gray" id="rOpen" style="float:none">🎯 স্টাডি রুম খুলুন</button>');
@@ -1779,6 +1787,12 @@ body.dark #pEdit { background:#0b1220; }
     const ratio = mode === 'watch' ? 1 - (sec / 60 % MAX) / MAX : started && target ? Math.max(0, target - sec) / target : 1;
     paint(Math.min(1, ratio), mine);
   }
+  // পানির ঢেউ
+  function sea() {
+    const ph = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : performance.now() / 500;
+    let p = 'M0 24'; for (let x = 0; x <= 400; x += 10) p += `L${x} ${12 + 8 * Math.sin(x / 55 + ph)}`;
+    $('cwTop').setAttribute('d', p + 'L400 24Z');
+  }
   function paint(r, run) {
     const round = look === 'round' || look === 'cw';
     $('room').classList.toggle('cw', look === 'cw');
@@ -1791,9 +1805,7 @@ body.dark #pEdit { background:#0b1220; }
       const d = $('rDial').getBoundingClientRect(), from = d.top + $('room').scrollTop + d.height * .72;
       const top = from + Math.max(0, innerHeight - from - 30) * (1 - r);
       $('cwSea').style.height = Math.max(30, innerHeight - top) + 'px';
-      const ph = run ? t / 500 : 0;
-      let p = 'M0 24'; for (let x = 0; x <= 400; x += 10) p += `L${x} ${12 + 7 * Math.sin(x / 70 + ph)}`;
-      $('cwTop').setAttribute('d', p + 'L400 24Z');
+      sea();
     }
     if (look === 'hour') {
       const y = 136 - 94 * r, h = 82 * (1 - r);
@@ -1938,7 +1950,7 @@ body.dark #pEdit { background:#0b1220; }
     x.onclick = () => backTodo();
   }
   const acts = {
-    style: () => panel('Timer style', [['round', 'গোল ঘড়ি'], ['hour', 'বালিঘড়ি'], ['wave', 'Wave'], ['cw', 'Circle & Wave']].map(([k, n]) => [(k === look ? '✓ ' : '') + n, () => { look = data.look = k; save(); close(); draw(); }])),
+    style: () => panel('Timer style', [['round', 'গোল ঘড়ি'], ['cw', 'Circle & Wave']].map(([k, n]) => [(k === look ? '✓ ' : '') + n, () => { look = data.look = k; save(); close(); draw(); }])),
     max: () => panel('Maximum duration of Timer', [60, 120, 180, 360].map(v => [v + ' min', () => { MAX = data.dialMax = v; data.pick = Math.min(data.pick || 50, v); save(); marks(); close(); draw(); }])),
     todo,
     studying: () => { panel('Studying', []); P.insertAdjacentHTML('beforeend', `<div id="rLive">${friendsHtml()}</div>`); }
@@ -1961,7 +1973,7 @@ body.dark #pEdit { background:#0b1220; }
     const live = !P.hidden && $('rLive');
     if (live) live.innerHTML = friendsHtml();
   }, 500);
-  (function flow() { if (!$('room').hidden && look !== 'round' && data.running?.subject === current()) draw(); setTimeout(flow, 60); })();
+  (function flow() { if (!$('room').hidden && look === 'cw') sea(); setTimeout(flow, 50); })();
 })();
 </script>
 <style>
