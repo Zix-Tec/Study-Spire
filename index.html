@@ -3584,5 +3584,47 @@ addEventListener('load', () => {
   draw();
 })();
 </script>
+<script>
+// নতুন সাইন আপের পর প্রোফাইল ফর্ম পূরণ বাধ্যতামূলক
+(() => {
+  if (!window.firebase?.apps?.length) return;
+  const SINCE = Date.parse('2027-01-02T11:00:00Z'); // এর আগের অ্যাকাউন্টে দেখাবে না
+  const $ = id => document.getElementById(id);
+  const doneKey = uid => 'profileDone:' + uid;
+  let uid = null;
+
+  const stop = () => { uid = null; $('pCancel').hidden = false; };
+
+  firebase.auth().onAuthStateChanged(user => {
+    const made = Date.parse(user?.metadata.creationTime), seen = Date.parse(user?.metadata.lastSignInTime);
+    // সাইন আপের সেশনেই দুই সময় প্রায় সমান থাকে; পরে লগইন করলে আলাদা হয়
+    let done = false;
+    try { done = !!localStorage.getItem(doneKey(user?.uid)); } catch {}
+    if (user && !done && made > SINCE && Math.abs(seen - made) < 5000) uid = user.uid;
+    else if (uid) { stop(); $('pEdit').hidden = true; }
+  });
+
+  setInterval(() => {
+    if (!uid) return;
+    if ($('pEdit').hidden) $('sEdit').click();
+    $('pCancel').hidden = true;
+  }, 300);
+
+  // সব ঘর পূরণ না হলে সেভ আটকে দেওয়া
+  document.addEventListener('click', e => {
+    if (!uid || !e.target.closest('#pSave')) return;
+    const need = ['name', 'level', 'goal', 'exam', 'examDate'];
+    if ($('batchRow')?.style.display !== 'none' && $('batch')) need.push('batch');
+    const empty = need.find(id => !$(id).value.trim() || (id === 'goal' && !(Number($(id).value) > 0)));
+    if (empty) {
+      e.stopPropagation();
+      alert(data.lang === 'en' ? 'Please fill in every field.' : 'সবগুলো ঘর পূরণ করুন।');
+      return;
+    }
+    try { localStorage.setItem(doneKey(uid), '1'); } catch {}
+    stop();
+  }, true);
+})();
+</script>
 </body>
 </html>
