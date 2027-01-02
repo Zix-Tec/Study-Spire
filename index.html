@@ -3631,7 +3631,7 @@ addEventListener('load', () => {
 /* ডার্ক মোডে সব লেখা স্পষ্ট রাখা */
 body.dark .fc .ch-row i { color:#c4b5fd !important; }
 body.dark .stats div { color:#cbd5e1 !important; }
-body.dark #report:not(.page1) .card header { filter:brightness(.6); }
+body.dark { color-scheme:dark; }
 body.dark #report:not(.page1) .badge { background:#047857 !important; }
 body.dark #chClosed, body.dark .gardenPage { background:#0f172a !important; color:#f1f5f9 !important; }
 body.dark #chClosed button, body.dark .gardenPage button { color:#f1f5f9 !important; }
@@ -3644,5 +3644,86 @@ body.dark .gardenPage [data-m] { background:#334155 !important; }
 body.dark .gardenPage [data-m][style*="background:#111"] { background:#2563eb !important; }
 body.dark .gardenPage [data-t][style*="solid #111"], body.dark .gardenPage [data-c][style*="solid #111"] { border-color:#f1f5f9 !important; }
 </style>
+<style>
+html body.dark [data-dkt][data-dkt][data-dkt]:not(#report.page1, #report.page1 *) { color:#f1f5f9 !important; -webkit-text-fill-color:#f1f5f9 !important; text-shadow:none !important; }
+body.dark text[data-dkt] { fill:#f1f5f9 !important; }
+body.dark [data-dkb]:not(#report.page1, #report.page1 *) { background-color:#1e293b !important; }
+body.dark [data-dkg]:not(#report.page1, #report.page1 *) { background-image:var(--dkg) !important; }
+body.dark svg:is([fill="#111"], [fill="#111111"]) { fill:#f1f5f9; }
+</style>
+<script>
+// ডার্ক মোডে কোনো কালো লেখা নয়; সাধারণ মোডে সাদা লেখা বাছা যাবে না
+(() => {
+  const dark = () => document.body.classList.contains('dark');
+  const rgba = c => { const m = (c.match(/[\d.]+/g) || [0, 0, 0, 0]).map(Number), k = c.startsWith('color(') ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] ?? 1]; };
+  const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const black = ([r, g, b]) => Math.max(r, g, b) < 110;
+  const white = ([r, g, b]) => Math.min(r, g, b) > 215;
+  const light = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b > 150;
+  const banned = c => !!c && (dark() ? black : white)(hex(c));
+
+  // এই মোডে নিষিদ্ধ রং দেখাবে না, বাছলেও নেবে না
+  const colours = () => {
+    document.querySelectorAll('.tc-dots [data-tc]').forEach(b => { b.hidden = banned(b.dataset.tc); b.style.display = b.hidden ? 'none' : ''; });
+    const tc = data.tc;
+    if (tc && !banned(tc)) { document.body.dataset.tc = tc; document.body.style.setProperty('--tc', tc); }
+    else delete document.body.dataset.tc;
+  };
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'tcPick' || !banned(e.target.value)) return;
+    e.stopImmediatePropagation();
+    alert(data.lang === 'en' ? (dark() ? 'Black text cannot be used in dark mode.' : 'White text can only be used in dark mode.')
+      : (dark() ? 'ডার্ক মোডে কালো রং বাছা যাবে না।' : 'ডার্ক মোড বন্ধ থাকলে সাদা রং বাছা যাবে না।'));
+  }, true);
+  document.addEventListener('click', e => { if (e.target.closest('[data-tc], #tcReset')) setTimeout(colours); });
+
+  function sweep() {
+    document.querySelectorAll('[data-dkt],[data-dkb],[data-dkg]').forEach(el => { delete el.dataset.dkt; delete el.dataset.dkb; delete el.dataset.dkg; });
+    if (!dark()) return;
+    const texts = [], backs = new Set(), grads = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (!el.getClientRects().length || el.closest('#splash, #report.page1')) continue;
+      const field = /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(color|range|checkbox|radio|file)$/.test(el.type);
+      if (!field && ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const s = getComputedStyle(el), svg = el.tagName === 'text';
+      const dim = black(rgba(svg ? s.fill : s.color));
+      // লেখার পেছনের হালকা জায়গা খোঁজা
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        const p = getComputedStyle(n), img = p.backgroundImage, bg = rgba(p.backgroundColor);
+        if (img.includes('gradient')) {
+          if (img.includes('rgb(255, 255, 255)')) grads.push([n, img]);
+          else if (dim) texts.push(el);
+          if (dim && img.includes('rgb(255, 255, 255)')) texts.push(el);
+          break;
+        }
+        if (bg[3] > .5) {
+          if (light(bg) && (dim || light(rgba(s.color)))) { backs.add(n); if (dim) texts.push(el); }
+          else if (dim) texts.push(el);
+          break;
+        }
+        if (n.parentElement === document.body && dim) texts.push(el);
+      }
+    }
+    texts.forEach(el => el.dataset.dkt = 1);
+    backs.forEach(el => el.dataset.dkb = 1);
+    grads.forEach(([el, img]) => {
+      el.style.setProperty('--dkg', img.replaceAll('rgb(255, 255, 255)', 'rgb(51, 65, 85)').replaceAll('rgb(124, 192, 250)', 'rgb(29, 78, 216)').replaceAll('rgb(95, 178, 247)', 'rgb(29, 78, 216)'));
+      el.dataset.dkg = 1;
+    });
+  }
+
+  let timer = 0, mode;
+  const watch = new MutationObserver(() => { timer ||= setTimeout(run, 60); });
+  function run() {
+    timer = 0;
+    watch.disconnect();
+    if (mode !== dark()) { mode = dark(); colours(); }
+    sweep();
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  }
+  run();
+  colours();
+})();
+</script>
 </body>
 </html>
