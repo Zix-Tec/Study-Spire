@@ -3219,5 +3219,12 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
   show();
 })();
 </script>
+<script>
+// রিফ্রেশ বা নতুন করে খোলার পর টাইমার চালু থাকলে স্টাডি রুম আবার খোলে
+addEventListener('load', () => {
+  const name = data.running?.subject;
+  if (name) [...document.querySelectorAll('.subject .go')].find(b => b.dataset.go === name)?.click();
+});
+</script>
 </body>
 </html>
