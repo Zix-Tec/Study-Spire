@@ -1705,9 +1705,17 @@ body.dark #pEdit { background:#0b1220; }
 #rPanel label { display:flex; gap:10px; margin:8px 0; }
 #room #rPanel input { width:auto; max-width:100%; text-align:left; }
 #room #rPanel input[type=text] { width:100%; border:2px solid #555; }
+/* Circle & Wave */
+#room.cw { --rc:#56c8f5 !important; }
+#cwSea { position:fixed; left:0; right:0; bottom:0; z-index:-1; pointer-events:none; display:none; }
+#room.cw #cwSea { display:block; }
+#cwSea svg { position:absolute; left:0; bottom:100%; width:100%; height:24px; display:block; }
+#cwSea, #cwSea path { background:#aee4fa; fill:#aee4fa; }
+#cwSea svg, #cwSea svg path { background:none; }
 #rStep { margin:-12px 0 18px; } #rStep button { margin:0 6px; }
 </style>
 <div id="room" hidden>
+  <div id="cwSea" aria-hidden="true"><svg viewBox="0 0 400 24" preserveAspectRatio="none"><path id="cwTop"/></svg></div>
   <button id="rClose" style="float:left;width:44px">✕</button>
   <button id="rMore" aria-label="আরও অপশন">⋮</button>
   <div id="rPanel" hidden></div>
@@ -1761,6 +1769,7 @@ body.dark #pEdit { background:#0b1220; }
     const t = mode === 'timer' ? Math.max(0, target - sec) : sec;
     const show = started || mode === 'watch' ? t : set * 60;
     $('rText').textContent = [show / 3600, show % 3600 / 60, show % 60].map(v => pad(Math.floor(v))).join(':');
+    if (look === 'cw' && mode === 'timer' && !started) $('rText').textContent = set + 'min';
     $('rTimer').className = mode === 'timer' ? 'on' : ''; $('rWatch').className = mode === 'watch' ? 'on' : '';
     $('rStart').textContent = mine ? '❚❚' : '▶';
     $('rStart').dataset.l = mine ? 'Pause' : p ? 'Resume' : 'Start';
@@ -1769,11 +1778,21 @@ body.dark #pEdit { background:#0b1220; }
     paint(Math.min(1, ratio), mine);
   }
   function paint(r, run) {
-    const round = look === 'round';
+    const round = look === 'round' || look === 'cw';
+    $('room').classList.toggle('cw', look === 'cw');
     for (const el of [$('rDial').firstElementChild, $('rArc'), $('rArc').nextElementSibling, $('rNums'), $('rKnob')]) el.style.display = round ? '' : 'none';
     $('hour').style.display = look === 'hour' ? '' : 'none'; $('wave').style.display = look === 'wave' ? '' : 'none';
     $('rText').setAttribute('y', round ? 165 : 298); $('rStep').hidden = round || mode !== 'timer';
     const t = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : performance.now();
+    if (look === 'cw') {
+      // সময় যত কমবে, পানি তত নিচে নামবে
+      const d = $('rDial').getBoundingClientRect(), from = d.top + $('room').scrollTop + d.height * .72;
+      const top = from + Math.max(0, innerHeight - from - 30) * (1 - r);
+      $('cwSea').style.height = Math.max(30, innerHeight - top) + 'px';
+      const ph = run ? t / 500 : 0;
+      let p = 'M0 24'; for (let x = 0; x <= 400; x += 10) p += `L${x} ${12 + 7 * Math.sin(x / 70 + ph)}`;
+      $('cwTop').setAttribute('d', p + 'L400 24Z');
+    }
     if (look === 'hour') {
       const y = 136 - 94 * r, h = 82 * (1 - r);
       $('st').setAttribute('d', r > 0 ? `M60 ${y}Q150 ${y + 22 * Math.min(1, r * 3)} 240 ${y}V136H60Z` : '');
@@ -1786,7 +1805,7 @@ body.dark #pEdit { background:#0b1220; }
     }
   }
   function drag(e) {
-    if (data.running?.subject === current() || data.round[current()] || mode !== 'timer' || look !== 'round') return;
+    if (data.running?.subject === current() || data.round[current()] || mode !== 'timer' || (look !== 'round' && look !== 'cw')) return;
     const b = $('rDial').getBoundingClientRect();
     let a = Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY);
     if (a < 0) a += 2 * Math.PI;
@@ -1917,7 +1936,7 @@ body.dark #pEdit { background:#0b1220; }
     x.onclick = () => backTodo();
   }
   const acts = {
-    style: () => panel('Timer style', [['round', 'গোল ঘড়ি'], ['hour', 'বালিঘড়ি'], ['wave', 'Wave']].map(([k, n]) => [n, () => { look = data.look = k; save(); close(); draw(); }])),
+    style: () => panel('Timer style', [['round', 'গোল ঘড়ি'], ['hour', 'বালিঘড়ি'], ['wave', 'Wave'], ['cw', 'Circle & Wave']].map(([k, n]) => [(k === look ? '✓ ' : '') + n, () => { look = data.look = k; save(); close(); draw(); }])),
     max: () => panel('Maximum duration of Timer', [60, 120, 180, 360].map(v => [v + ' min', () => { MAX = data.dialMax = v; data.pick = Math.min(data.pick || 50, v); save(); marks(); close(); draw(); }])),
     todo,
     studying: () => { panel('Studying', []); P.insertAdjacentHTML('beforeend', `<div id="rLive">${friendsHtml()}</div>`); }
