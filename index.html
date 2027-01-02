@@ -18,6 +18,19 @@
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// ইনস্টল করা অ্যাপে (APK / হোম স্ক্রিন) টেনে বড় করা বন্ধ; ব্রাউজারে আগের মতোই থাকবে
+(() => {
+  const app = sessionStorage.getItem('inApp') || /; wv\)/.test(navigator.userAgent) ||
+    matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+  if (!app) return;
+  document.querySelector('meta[name="viewport"]').content =
+    'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
+  document.documentElement.style.touchAction = 'pan-x pan-y';
+  // iPhone-এর জন্য আলাদা করে আটকাতে হয়
+  document.addEventListener('gesturestart', e => e.preventDefault());
+})();
+</script>
 <title>Study Spire - Study Report</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
