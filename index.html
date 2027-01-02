@@ -3171,8 +3171,6 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
   if (!('serviceWorker' in navigator) || !window.Notification) return;
   const TAG = 'fn-timer';
   let last = '', busy = false;
-  const two = n => String(n).padStart(2, '0');
-  const mmss = s => `${two(Math.floor(s / 60))}:${two(s % 60)}`;
 
   async function show() {
     if (busy || Notification.permission !== 'granted') return;
@@ -3186,23 +3184,17 @@ body.photo #chFriends h2 { color:#fff; text-shadow:0 1px 5px rgba(0,0,0,.8); }
         return;
       }
       const p = data.round?.[r.subject], en = data.lang === 'en';
-      const past = Math.floor((Date.now() - r.start) / 1000);
-      let time, head = '';
-      if (p && !p.target) {          // স্টপওয়াচ
-        time = mmss(p.sec + past);
-        head = (en ? 'Started ' : 'শুরু ') + clock(r.start);
-      } else {                       // টাইমার
-        const limit = r.limit || 3600;
-        time = mmss(Math.max(0, limit - past));
-        head = (en ? 'Ends ' : 'শেষ ') + clock(r.start + limit * 1000);
-      }
-      const body = [time, r.subject + (r.chapter ? ' • ' + r.chapter : '')].filter(Boolean).join('\n');
-      if (body === last) return;
+      // অ্যাপ বন্ধ হলে কোড থেমে যায়, তাই চলমান সময় না দেখিয়ে শুরু/শেষের সময় দেখানো হয়
+      const head = p && !p.target
+        ? (en ? 'Started ' : 'শুরু ') + clock(r.start)                          // স্টপওয়াচ
+        : (en ? 'Ends ' : 'শেষ ') + clock(r.start + (r.limit || 3600) * 1000);  // টাইমার
+      const body = r.subject + (r.chapter ? ' • ' + r.chapter : '');
+      if (head + body === last) return;
       await reg.showNotification('Study Spire • ' + head, {
         body, tag: TAG, icon: 'icon-192-v2.png',
         silent: true, renotify: false, requireInteraction: true
       });
-      last = body;
+      last = head + body;
     } catch (e) {
       console.warn(e);
     } finally {
@@ -3225,6 +3217,48 @@ addEventListener('load', () => {
   const name = data.running?.subject;
   if (name) [...document.querySelectorAll('.subject .go')].find(b => b.dataset.go === name)?.click();
 });
+</script>
+<script>
+// টাইমার শেষ হওয়ার পুশ আগে থেকে শিডিউল করে রাখে
+(() => {
+  const TIMER_URL = 'https://study-timer.mdmusfiqkazi6.workers.dev'; // নতুন Worker-এর লিংক
+  let busy = false, wait = 0;
+
+  async function sync() {
+    const user = window.firebase?.apps?.length && firebase.auth().currentUser;
+    if (busy || !user || Date.now() < wait) return;
+    const r = data.running;
+    const end = r ? r.start + (r.limit || 3600) * 1000 : 0;
+    const key = r ? r.start + ':' + end : '';
+    const old = data.endPush;
+    if (old ? old.key === key : !(end > Date.now())) return;
+    busy = true;
+    try {
+      const post = async body => {
+        const res = await fetch(TIMER_URL, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + await user.getIdToken(), 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('timer push ' + res.status);
+        return res.json();
+      };
+      if (old) {   // থামালে বা সময় বদলালে আগের পুশ বাতিল
+        if (old.end > Date.now() + 5000) await post({ cancel: old.id });
+        delete data.endPush; save();
+      } else {
+        const { id } = await post({ end, subject: r.subject, en: data.lang === 'en' });
+        data.endPush = { key, end, id }; save();
+      }
+    } catch (e) {
+      console.warn(e);
+      wait = Date.now() + 15000;   // ব্যর্থ হলে ১৫ সেকেন্ড পর আবার
+    } finally {
+      busy = false;
+    }
+  }
+  setInterval(sync, 1000);
+})();
 </script>
 </body>
 </html>
