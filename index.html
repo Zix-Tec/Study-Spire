@@ -3319,5 +3319,63 @@ addEventListener('load', () => {
   setInterval(sync, 1000);
 })();
 </script>
+<script>
+// বন্ধুদের স্ট্রিক (প্রোফাইলে বার্ষিক রেকর্ডের নিচে)
+(() => {
+  const L = (b, e) => data.lang === 'en' ? e : b;
+  const year = document.getElementById('rec-year');
+  if (!year) return;
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.id = 'frStreak';
+  year.after(box);
+  let open = true, busy = false, wait = 0;
+  box.onclick = e => { if (e.target.closest('button')) { open = !open; draw(); } };
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const keyBack = n => dayKey(new Date(Date.now() - n * 86400000));
+
+  // নিজের টানা পড়ার দিন আর শেষ কোন দিনে পড়া হয়েছে
+  const mine = () => {
+    const has = n => (data.days[keyBack(n)] || []).some(s => s.sec > 0);
+    const first = has(0) ? 0 : 1;
+    let n = 0;
+    while (has(first + n)) n++;
+    return { streak: n, streakDay: n ? keyBack(first) : '' };
+  };
+
+  function draw() {
+    if (typeof me === 'undefined' || !me || typeof pairs === 'undefined') { box.hidden = true; return; }
+    box.hidden = false;
+    // নিজের স্ট্রিক বন্ধুদের দেখার জন্য সেভ করা
+    const saved = users[me.uid], now = mine();
+    if (saved && !busy && Date.now() > wait && (saved.streak !== now.streak || saved.streakDay !== now.streakDay)) {
+      busy = true;
+      wait = Date.now() + 30000;
+      db.doc(`users/${me.uid}`).update(now).catch(console.warn).finally(() => { busy = false; });
+    }
+    const cells = pairs.filter(p => p.status === 'accepted').map(p => {
+      const uid = other(p), u = users[uid] || {};
+      const name = p.names?.[uid] || u.name || 'Student';
+      const alive = u.streakDay === keyBack(0) || u.streakDay === keyBack(1);
+      const n = u.streak === undefined ? null : alive ? Number(u.streak) || 0 : 0;
+      return { name, u, n, today: u.streakDay === keyBack(0) };
+    }).sort((a, b) => (b.n ?? -1) - (a.n ?? -1)).map(({ name, u, n, today }) => {
+      const pic = /^data:image\/[\w+.-]+;base64,[A-Za-z0-9+\/=]+$/.test(u.photo || '')
+        ? `<img src="${u.photo}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc([...name][0]);
+      return `<div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <span style="flex:none;width:54px;height:54px;border-radius:50%;border:2px solid currentColor;overflow:hidden;display:grid;place-items:center;font-size:22px">${pic}</span>
+        <div style="min-width:0;overflow-wrap:anywhere"><b style="display:block">${esc(name)}</b>
+        <b style="font-size:20px"><span style="${today ? '' : 'filter:grayscale(1);opacity:.35'}">🔥</span> ${n === null ? '—' : n.toLocaleString(L('bn-BD', 'en-US'))}</b></div></div>`;
+    }).join('');
+    const html = `<button type="button" aria-expanded="${open}" style="display:flex;justify-content:space-between;width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none;color:inherit;font:inherit;font-weight:700"><span>🔥 ${L('বন্ধুদের স্ট্রিক', 'Friend streak')}</span><span>${open ? '▲' : '▼'}</span></button>`
+      + (!open ? '' : cells
+        ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;margin-top:16px">${cells}</div>`
+        : `<p>${L('এখনও কোনো বন্ধু নেই।', 'No friends yet.')}</p>`);
+    if (box.dataset.h !== html) { box.dataset.h = html; box.innerHTML = html; }
+  }
+  setInterval(draw, 2000);
+  draw();
+})();
+</script>
 </body>
 </html>
