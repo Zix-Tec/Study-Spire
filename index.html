@@ -3377,5 +3377,114 @@ addEventListener('load', () => {
   draw();
 })();
 </script>
+<script>
+// পড়ার বাগান: প্রতিটি পড়ার সেশন একটি গাছ
+(() => {
+  const L = (b, e) => data.lang === 'en' ? e : b;
+  const anchor = document.getElementById('frStreak') || document.getElementById('rec-year');
+  if (!anchor) return;
+  const box = document.createElement('div');
+  box.className = 'box';
+  anchor.after(box);
+  let back = 0, last = '';
+  const COLORS = ['#f21368', '#fbc02d', '#e53935', '#ff7a59', '#2962ff', '#f48fb1', '#7b8f3a', '#8e24aa'];
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const time = s => s < 60 ? Math.round(s) + 's' : (s >= 3600 ? Math.floor(s / 3600) + 'h ' : '') + Math.floor(s % 3600 / 60) + 'min';
+  const need = () => (data.garden || 25) * 60;
+  const leaf = (x, y, dir) => `<path d="M${x} ${y}q${dir * 4} -14 ${dir * 17} -12q${-dir * 3} 13 ${-dir * 17} 12z" fill="#5a9e5d"/>`;
+
+  // kind: বিষয় অনুযায়ী ফুলের ধরন আর রং
+  const plant = (sec, kind) => {
+    const c = COLORS[kind % COLORS.length];
+    const soil = '<ellipse cx="0" cy="0" rx="13" ry="3" fill="#8d6e4f"/>';
+    if (sec < need() * .4) return soil + leaf(0, -5, 1) + leaf(0, -5, -1) + '<path d="M0 0v-6" stroke="#43853f" stroke-width="3"/>';
+    const full = sec >= need();
+    let out = soil + `<path d="M0 0V-${full ? 40 : 30}" stroke="#43853f" stroke-width="3"/>` + leaf(0, -6, 1) + leaf(0, -6, -1);
+    if (!full) return out + `<ellipse cx="0" cy="-35" rx="6" ry="10" fill="${c}"/>` + leaf(0, -25, 1) + leaf(0, -25, -1);
+    if (kind % 3 === 0) return out + `<path d="M-12 -58L-5 -48L0 -62L5 -48L12 -58Q14 -34 0 -34Q-14 -34 -12 -58z" fill="${c}"/>`;
+    if (kind % 3 === 1) return out + [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="-54" rx="6" ry="9" fill="${c}" opacity=".9" transform="rotate(${a} 0 -45)"/>`).join('') + '<circle cx="0" cy="-45" r="5" fill="#ffd54f"/>';
+    return out + [[0, -62], [-7, -52], [7, -52], [0, -44], [-10, -38], [10, -38]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="7" fill="${c}"/>`).join('');
+  };
+
+  const month = () => {
+    const t = new Date(), d = new Date(t.getFullYear(), t.getMonth() - back, 1);
+    const prefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-`;
+    const list = Object.keys(data.days).filter(k => k.startsWith(prefix)).sort()
+      .flatMap(k => data.days[k] || []).filter(s => s.sec > 0);
+    return { d, list, title: d.toLocaleDateString(L('bn-BD', 'en-US'), { month: 'long', year: 'numeric' }) };
+  };
+
+  // সারিতে ৮টা আর ৭টা গাছ পালা করে
+  const garden = list => {
+    const names = [...new Set(Object.values(data.days).flat().map(s => s.subject))].sort();
+    let out = '', i = 0, row = 0;
+    do {
+      const n = row % 2 ? 7 : 8, y = row * 80 + 72;
+      out += `<rect x="0" y="${y - 3}" width="400" height="14" rx="7" fill="#e3c6a0"/>`;
+      list.slice(i, i + n).forEach((s, j) => {
+        out += `<g transform="translate(${(row % 2 ? 50 : 25) + j * 50} ${y})">${plant(s.sec, names.indexOf(s.subject))}</g>`;
+      });
+      i += n; row++;
+    } while (i < list.length);
+    return { svg: out, height: row * 80 + 8 };
+  };
+
+  const totals = list => {
+    const m = new Map();
+    list.forEach(s => m.set(s.subject, (m.get(s.subject) || 0) + s.sec));
+    return { rows: [...m], total: list.reduce((a, s) => a + s.sec, 0) };
+  };
+
+  function draw() {
+    const { d, list, title } = month(), g = garden(list), { rows, total } = totals(list);
+    const btn = 'width:auto;margin:0;padding:8px 14px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;box-shadow:none';
+    const line = 'display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(148,163,184,.5)';
+    const html = `<div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-g="1" aria-label="${L('আগের মাস', 'Previous month')}" style="${btn};font-size:26px">‹</button>
+      <div style="text-align:center"><b>${title}</b><br><i>- ${L('বাগান', 'Garden')} -</i></div>
+      <button type="button" data-g="-1" aria-label="${L('পরের মাস', 'Next month')}" style="${btn};font-size:26px;opacity:${back ? 1 : .25}">›</button></div>
+      <svg viewBox="0 0 400 ${g.height}" style="display:block;width:100%;margin:10px 0">${g.svg}</svg>
+      ${rows.map(([n, s]) => `<div style="${line}"><span>${esc(n)}</span><span>${time(s)}</span></div>`).join('') || `<p>${L('এই মাসে এখনও গাছ লাগানো হয়নি।', 'Nothing planted this month yet.')}</p>`}
+      <p style="text-align:right"><b>${L('মোট', 'Total')} ${time(total)}</b></p>
+      <div style="display:flex;justify-content:space-between;align-items:center"><button type="button" data-g="set" style="${btn};box-shadow:0 2px 6px rgba(0,0,0,.25)">🪴 ${L('ফুল ফুটবে', 'Bloom at')} ${data.garden || 25} ${L('মিনিটে', 'min')}</button>
+      <button type="button" data-g="share" style="${btn}">📤 ${L('শেয়ার', 'Share')}</button></div>`;
+    if (html !== last) box.innerHTML = last = html;
+  }
+
+  // বাগানটি ছবি বানিয়ে শেয়ার
+  async function share() {
+    const { list, title } = month(), g = garden(list), { rows, total } = totals(list);
+    const top = 60 + g.height, h = top + rows.length * 26 + 60;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="880" height="${h * 2}" viewBox="-20 0 440 ${h}" font-family="sans-serif" font-size="15"><rect x="-20" width="440" height="${h}" fill="#fff"/>
+      <text x="200" y="35" text-anchor="middle" font-size="22">Study Spire • ${title}</text><g transform="translate(0 50)">${g.svg}</g>
+      ${rows.map(([n, s], i) => `<text x="0" y="${top + 16 + i * 26}">${esc(n)}</text><text x="400" y="${top + 16 + i * 26}" text-anchor="end">${time(s)}</text>`).join('')}
+      <text x="400" y="${h - 22}" text-anchor="end" font-weight="bold">${L('মোট', 'Total')} ${time(total)}</text></svg>`;
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 880; c.height = h * 2;
+    c.getContext('2d').drawImage(img, 0, 0);
+    const blob = await new Promise(r => c.toBlob(r));
+    const file = new File([blob], 'Study-Spire-garden.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  }
+
+  box.onclick = e => {
+    const act = e.target.closest('button')?.dataset.g;
+    if (!act) return;
+    if (act === 'share') return share().catch(console.warn);
+    if (act === 'set') {
+      const steps = [15, 25, 45, 60];
+      data.garden = steps[(steps.indexOf(data.garden || 25) + 1) % steps.length];
+      save();
+    } else back = Math.max(0, back + Number(act));
+    draw();
+  };
+  setInterval(draw, 3000);
+  draw();
+})();
+</script>
 </body>
 </html>
