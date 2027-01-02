@@ -207,7 +207,7 @@ $('friends').onclick = async e => {
     if (act === 'chat') openChat(p);
     if (act === 'accept') await ref.update({ status: 'accepted', [`names.${me.uid}`]: myName() });
     if (act === 'remove') await ref.delete();
-    if (act === 'block' && confirm('ব্লক করবেন?')) await ref.update({ status: 'blocked', by: me.uid });
+    if (act === 'block' && await fnConfirm('ব্লক করবেন?')) await ref.update({ status: 'blocked', by: me.uid });
     if (act === 'report') {
       const reason = prompt('কী সমস্যা হয়েছে লিখুন:');
       if (!reason) return;
@@ -360,7 +360,7 @@ function clearDevice() {
 }
 
 $('logout').onclick = async () => {
-  if (!confirm('লগআউট করলে এই ফোন থেকে প্রোফাইল ও পড়ার হিসাব মুছে যাবে। আবার লগইন করলে ফিরে আসবে। চালিয়ে যাবেন?')) return;
+  if (!await fnConfirm('লগআউট করলে এই ফোন থেকে প্রোফাইল ও পড়ার হিসাব মুছে যাবে। আবার লগইন করলে ফিরে আসবে। চালিয়ে যাবেন?')) return;
   try {
     if (!ready || !navigator.onLine) throw 0;
     // অনলাইনে সেভ নিশ্চিত না হলে কিছু মোছা হয় না
@@ -484,8 +484,8 @@ body #reactBar button.unsend { font-size:14px; font-weight:700; color:#dc2626; }
     if (b.classList.contains('unsend')) {
       const ref = db.doc(`pairs/${chatId}/messages/${bar.dataset.id}`);
       hideBar();
-      if (confirm(T('মেসেজটি সবার কাছ থেকে মুছে ফেলবেন?', 'Unsend this message for everyone?')))
-        ref.delete().catch(err => { console.error(err); alert(T('মেসেজটি মোছা যায়নি।', 'Could not unsend.')); });
+      fnConfirm(T('মেসেজটি সবার কাছ থেকে মুছে ফেলবেন?', 'Unsend this message for everyone?')).then(ok => ok &&
+        ref.delete().catch(err => { console.error(err); alert(T('মেসেজটি মোছা যায়নি।', 'Could not unsend.')); }));
       return;
     }
     const id = bar.dataset.id, value = myReact[id] === b.textContent ? firebase.firestore.FieldValue.delete() : b.textContent;
@@ -674,7 +674,7 @@ html body #chat #bar #sendMsg { background:none !important; border:0 !important;
     $('cMenu').hidden = false;
   };
   $('cMore').onclick = menu;
-  $('cMenu').addEventListener('click', e => {
+  $('cMenu').addEventListener('click', async e => {
     const k = e.target.closest('[data-m]')?.dataset.m;
     if (!k) return;
     const o = opt();
@@ -682,7 +682,7 @@ html body #chat #bar #sendMsg { background:none !important; border:0 !important;
     if (k === 'restrict') o.restrict = !o.restrict;
     if (k === 'nick') { const n = prompt('Nickname', o.nick || ''); if (n !== null) o.nick = n.trim().slice(0, 40); }
     if (k === 'perm') alert('শুধু আপনার গ্রহণ করা বন্ধুই মেসেজ পাঠাতে পারে। আটকাতে চাইলে Block করুন।');
-    if (k === 'del' && confirm('আপনার দিক থেকে আগের সব মেসেজ লুকিয়ে ফেলবেন?')) o.cleared = Date.now();
+    if (k === 'del' && await fnConfirm('আপনার দিক থেকে আগের সব মেসেজ লুকিয়ে ফেলবেন?')) o.cleared = Date.now();
     save();
     header();
     if (k === 'back' || k === 'theme' || k === 'del') $('cMenu').hidden = true;
