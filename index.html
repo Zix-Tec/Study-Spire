@@ -2864,15 +2864,50 @@ body.dark #lbRound { color:#f1f5f9; }
     const friends = typeof pairs === 'undefined' ? [] : pairs.filter(p => p.status === 'accepted');
     if (friends.length && me) watchLikes(friends); else watchLikes([]);
     publishLikes();
+    publishPast();
     const cards = friends.map((p, i) => {
       const u = users[other(p)];
       if (!u?.ch) return '';
       const id = esc(p.id);
-      return `<div class="fc"><div class="ch-row">${/^data:image\//.test(u.photo || '') ? `<img class="ch-av" src="${esc(u.photo)}" alt="">` : `<span class="ch-av" style="background:${i % 2 ? '#c2410c' : '#0f766e'}">${esc([...(u.name || 'F')][0])}</span>`}<div><b>${esc(u.name)}</b><br><i style="color:#4f35d2;font-size:13px">${esc(u.bio || '')}</i><br><small>${Number(u.ch.h)}h ${L('চ্যালেঞ্জ', 'challenge')} · ${esc(nice(u.ch.from))} - ${esc(nice(u.ch.to))}</small></div><span style="position:relative;align-self:flex-start"><button class="ic" data-ch="more" aria-label="${L('আরও অপশন', 'More options')}">⋮</button><div class="fmenu" hidden><button class="ic" data-ch="more" style="align-self:flex-end;width:44px">×</button><button data-ch="remove" data-id="${id}">${L('আনফ্রেন্ড', 'Unfriend')}</button><button data-ch="report" data-id="${id}">⚠ ${L('রিপোর্ট', 'Report')}</button></div></span></div>${bar(Number(u.ch.sec) || 0, { h: Number(u.ch.h) || 1 })}<div style="display:flex;justify-content:space-around"><span style="display:flex;flex-direction:column;align-items:center"><button class="ic" data-ch="like" data-id="${id}" aria-label="Like">${icon(HEART, 26, likeDocs[p.id]?.mine === likeKey(u.ch) ? '#2196f3' : 'none', '#2196f3')}</button><small style="min-height:16px;color:#2196f3;font-weight:700">${Math.max(Number(u.ch.likes) || 0, likeDocs[p.id]?.mine === likeKey(u.ch) ? 1 : 0) || ''}</small></span><button class="ic" data-ch="fshare" data-id="${id}" aria-label="Share">${icon(NET, 26, 'none', '#2196f3')}</button></div></div>`;
+      return `<div class="fc"><div class="ch-row">${/^data:image\//.test(u.photo || '') ? `<img class="ch-av" src="${esc(u.photo)}" alt="">` : `<span class="ch-av" style="background:${i % 2 ? '#c2410c' : '#0f766e'}">${esc([...(u.name || 'F')][0])}</span>`}<div><b>${esc(u.name)}</b><br><i style="color:#4f35d2;font-size:13px">${esc(u.bio || '')}</i><br><small>${Number(u.ch.h)}h ${L('চ্যালেঞ্জ', 'challenge')} · ${esc(nice(u.ch.from))} - ${esc(nice(u.ch.to))}</small></div><span style="position:relative;align-self:flex-start"><button class="ic" data-ch="more" aria-label="${L('আরও অপশন', 'More options')}">⋮</button><div class="fmenu" hidden><button class="ic" data-ch="more" style="align-self:flex-end;width:44px">×</button><button data-ch="remove" data-id="${id}">${L('আনফ্রেন্ড', 'Unfriend')}</button><button data-ch="report" data-id="${id}">⚠ ${L('রিপোর্ট', 'Report')}</button></div></span></div>${bar(Number(u.ch.sec) || 0, { h: Number(u.ch.h) || 1 })}<div style="display:flex;justify-content:space-around"><span style="display:flex;flex-direction:column;align-items:center"><button class="ic" data-ch="like" data-id="${id}" aria-label="Like">${icon(HEART, 26, likeDocs[p.id]?.mine === likeKey(u.ch) ? '#2196f3' : 'none', '#2196f3')}</button><small style="min-height:16px;color:#2196f3;font-weight:700">${Math.max(Number(u.ch.likes) || 0, likeDocs[p.id]?.mine === likeKey(u.ch) ? 1 : 0) || ''}</small></span><button class="ic" data-ch="past" data-id="${id}" aria-label="${L('সব চ্যালেঞ্জ দেখুন', 'See all challenges')}">${icon('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>', 28, 'none', '#2196f3')}</button><button class="ic" data-ch="fshare" data-id="${id}" aria-label="Share">${icon(NET, 26, 'none', '#2196f3')}</button></div></div>`;
     }).join('');
     set($('chFriends'), cards ? `<h2>${L('বন্ধুদের চ্যালেঞ্জ', 'Friends’ Challenges')}</h2>${cards}` : '');
   };
   // নতুন চ্যালেঞ্জ স্ক্রিন
+  // নিজের বন্ধ চ্যালেঞ্জের হিসাব বন্ধুদের দেখার জন্য সেভ করা
+  let pastWait = 0;
+  const pastKey = (n, list) => n + '|' + (list || []).map(c => [c.h, c.from, c.to, c.sec].join()).join(';');
+  const publishPast = () => {
+    const saved = typeof users === 'undefined' || !me ? null : users[me.uid];
+    if (!saved || Date.now() < pastWait) return;
+    const all = data.closed || [];
+    const list = all.slice(-30).map(c => ({ h: c.h, from: c.from, to: c.to, sec: c.sec || 0 }));
+    if (saved.chCount !== undefined && pastKey(saved.chCount, saved.chPast) === pastKey(all.length, list)) return;
+    pastWait = Date.now() + 30000;
+    db.doc(`users/${me.uid}`).update({ chPast: list, chCount: all.length }).catch(console.warn);
+  };
+
+  // বন্ধুর নেওয়া সব চ্যালেঞ্জ
+  const showFriendPast = u => {
+    const el = document.createElement('div');
+    el.id = 'chClosed';
+    el.onclick = e => { if (e.target.closest('button')) el.remove(); };
+    const now = u.ch ? [{ ...u.ch, running: u.ch.to >= dayKey(new Date()) }] : [];
+    const list = [...now, ...[...(u.chPast || [])].reverse()];
+    const count = (Number(u.chCount) || 0) + now.length;
+    const num = n => n.toLocaleString(L('bn-BD', 'en-US'));
+    const done = list.filter(c => (Number(c.sec) || 0) >= c.h * 3600).length;
+    const cards = list.map(c => {
+      const p = Math.floor((Number(c.sec) || 0) / ((Number(c.h) || 1) * 36));
+      return `<div class="cc" style="margin-bottom:14px"><div class="cc-top"><div>${Number(c.h)}h (${esc(nice(c.from))} - ${esc(nice(c.to))})${c.running ? ' • ' + L('চলছে', 'Running') : ''}</div></div>
+        <div class="cc-bar" style="background:linear-gradient(90deg,#5fb2f7 ${Math.min(100, p)}%,#fff ${Math.min(100, p)}%)">${p}% ${L('অর্জিত', 'achieved')}</div></div>`;
+    }).join('');
+    el.innerHTML = `<div class="cc-in"><div class="cc-head"><button class="cc-x" aria-label="${L('বন্ধ করুন', 'Close')}">✕</button><h2>${esc(u.name || 'Student')}</h2></div>
+      <p><b>${L(`মোট চ্যালেঞ্জ: ${num(count)} • পূরণ: ${num(done)}`, `Challenges: ${count} • Completed: ${done}`)}</b></p>
+      ${u.chCount === undefined ? `<p>${L('বন্ধু নতুন অ্যাপটি খুললে আগের চ্যালেঞ্জগুলো দেখা যাবে।', 'Earlier challenges appear once your friend opens the updated app.')}</p>` : ''}${cards}</div>`;
+    document.body.append(el);
+  };
+
   // বন্ধ হওয়া চ্যালেঞ্জের তালিকা
   const showClosed = () => {
     let el = $('chClosed');
@@ -3025,6 +3060,9 @@ body.dark #lbRound { color:#f1f5f9; }
       const next = d?.mine === likeKey(u.ch) ? '' : likeKey(u.ch);
       db.doc(`pairs/${b.dataset.id}/state/${me.uid}`).set({ react: { chLike: next } }, { merge: true }).catch(err => { console.error(err); alert(L('রিয়েক্ট দেওয়া যায়নি।', 'Could not react.') + ' (' + (err.code || err.message) + ')'); });
       return;
+    } else if (act === 'past') {
+      const u = users[other(pairs.find(p => p.id === b.dataset.id))];
+      if (u) showFriendPast(u);
     } else if (act === 'fshare') {
       const u = users[other(pairs.find(p => p.id === b.dataset.id))];
       await shareCard({ name: u.name || 'Student', photo: u.photo, ch: u.ch, sec: Number(u.ch.sec) || 0 });
