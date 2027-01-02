@@ -3553,6 +3553,7 @@ addEventListener('load', () => {
   function openSettings() {
     picked = null;
     page = document.createElement('div');
+    page.className = 'gardenPage';
     page.style.cssText = 'position:fixed;inset:0;z-index:997;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#111';
     page.onclick = e => {
       const d = e.target.closest('button')?.dataset;
@@ -3626,5 +3627,22 @@ addEventListener('load', () => {
   }, true);
 })();
 </script>
+<style>
+/* ডার্ক মোডে সব লেখা স্পষ্ট রাখা */
+body.dark .fc .ch-row i { color:#c4b5fd !important; }
+body.dark .stats div { color:#cbd5e1 !important; }
+body.dark #report:not(.page1) .card header { filter:brightness(.6); }
+body.dark #report:not(.page1) .badge { background:#047857 !important; }
+body.dark #chClosed, body.dark .gardenPage { background:#0f172a !important; color:#f1f5f9 !important; }
+body.dark #chClosed button, body.dark .gardenPage button { color:#f1f5f9 !important; }
+body.dark #chClosed :is(.cc-all, .cc-del) { color:#ff8a80 !important; }
+body.dark #chClosed .cc-x, body.dark .gardenPage [data-a=back] { border-color:#f1f5f9 !important; }
+body.dark #chClosed :is(.cc, .cc-del) { border-color:#334155; background:#1e293b; }
+body.dark #chClosed .cc-bar { color:#0f172a; }
+body.dark #chClosed .cc-bar b { color:#0f172a; text-shadow:none; }
+body.dark .gardenPage [data-m] { background:#334155 !important; }
+body.dark .gardenPage [data-m][style*="background:#111"] { background:#2563eb !important; }
+body.dark .gardenPage [data-t][style*="solid #111"], body.dark .gardenPage [data-c][style*="solid #111"] { border-color:#f1f5f9 !important; }
+</style>
 </body>
 </html>
