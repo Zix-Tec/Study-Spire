@@ -288,6 +288,12 @@ function merge(cloud, local) {
     const all = new Map([...list, ...(out.days[day] || [])].sort((x, y) => !!y.live - !!x.live).map(s => [s.start, s]));
     out.days[day] = [...all.values()].sort((x, y) => x.start - y.start);
   }
+  // এই ফোনে চলমান টাইমার অনলাইনের পুরনো কপি দিয়ে বন্ধ হবে না (অন্য ফোনে শেষ করা হলে ছাড়া)
+  const r = b.running;
+  if (r && !Object.values(out.days).flat().some(s => s.start === r.start && !s.live)) {
+    out.running = r;
+    out.round = b.round;
+  }
   return { data: JSON.stringify(out), photo: cloud.photo || local.photo };
 }
 
@@ -340,7 +346,7 @@ function startCloud(user) {
     if (cloud === local) { localStorage.setItem(BASE_KEY, cloud); ready = true; return; }
     if (cloud === base) { ready = true; return push().catch(fail); }
     // নতুন ফোন বা অন্য অ্যাকাউন্ট হলে অনলাইনেরটা বসবে
-    const untouched = local === base || !sameUser || !Object.values(data.days).some(l => l.length);
+    const untouched = local === base || !sameUser || (!data.running && !Object.values(data.days).some(l => l.length));
     const next = untouched ? cloud : JSON.stringify(merge(d, JSON.parse(local)));
     localStorage.setItem(BASE_KEY, cloud);
     apply(next);
